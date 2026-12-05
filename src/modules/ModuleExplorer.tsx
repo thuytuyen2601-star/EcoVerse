@@ -22,11 +22,13 @@ import SciencePanel from '../components/SciencePanel';
 import InteractionCard from '../components/InteractionCard';
 import LifeCycleView from '../components/LifeCycleView';
 import EcosystemMap from '../components/EcosystemMap';
+import NicheOverlapLesson from '../components/NicheOverlapLesson';
 import { getInteraction } from '../data/interactions';
 import { STAGES, HOST_PLANTS } from '../data/ladybird';
 import { TROPHIC_GROUP_INFO, getEcosystem } from '../data/ecosystems';
 import { describeInteractionForUnit } from '../engine/interactions';
 import { ecosystemIdForUnit, resourceIndex } from '../engine/ecosystems';
+import { A03_HOSTS } from '../engine/modelsModuleA';
 
 interface Props {
   unit: LessonUnit;
@@ -71,20 +73,65 @@ const CONTROLS: Record<string, Control[]> = {
       step: 5,
       unit: '°C',
     },
+    {
+      key: 'humidity',
+      label: 'Độ ẩm',
+      help: 'Nhân tố thứ hai – dùng để dựng ổ sinh thái chung từ nhiều nhân tố.',
+      kind: 'range',
+      min: 0,
+      max: 100,
+      step: 5,
+      unit: '%',
+    },
   ],
   A02: [
-    { key: 'temperature', label: 'Nhiệt độ', help: 'Nhân tố thứ nhất.', kind: 'range', min: 0, max: 40, step: 5, unit: '°C' },
-    { key: 'humidity', label: 'Độ ẩm', help: 'Nhân tố thứ hai.', kind: 'range', min: 0, max: 100, step: 5, unit: '%' },
+    {
+      key: 'supply',
+      label: 'Nguồn sống có sẵn',
+      help: 'Tổng nguồn sống chia cho hai loài mỗi thế hệ (dùng trong nhiệm vụ 2).',
+      kind: 'range',
+      min: 40,
+      max: 400,
+      step: 20,
+    },
   ],
   A03: [
     {
-      key: 'concentration',
-      label: 'Độ tập trung sử dụng',
-      help: 'κ > 1 làm phổ sử dụng hẹp lại quanh nhóm trung tâm; κ < 1 làm phổ rộng ra.',
+      key: 'temperature',
+      label: 'Nhiệt độ',
+      help: 'Nhân tố vật lý ảnh hưởng trực tiếp đến hoạt động của bọ rùa sáu đốm.',
       kind: 'range',
-      min: 0.4,
-      max: 2,
-      step: 0.1,
+      min: 0,
+      max: 40,
+      step: 5,
+      unit: '°C',
+    },
+    {
+      key: 'humidity',
+      label: 'Độ ẩm',
+      help: 'Ảnh hưởng đến tỉ lệ sống và hiệu quả tìm mồi.',
+      kind: 'range',
+      min: 0,
+      max: 100,
+      step: 5,
+      unit: '%',
+    },
+    {
+      key: 'preyDensity',
+      label: 'Mật độ rệp',
+      help: 'Nguồn thức ăn của bọ rùa sáu đốm.',
+      kind: 'range',
+      min: 0,
+      max: 100,
+      step: 5,
+      unit: 'con/cây',
+    },
+    {
+      key: 'host',
+      label: 'Cây chủ',
+      help: 'Cấu trúc tán lá ảnh hưởng đến hiệu quả tìm mồi.',
+      kind: 'select',
+      options: Object.entries(A03_HOSTS).map(([value, info]) => ({ value, label: info.label })),
     },
   ],
   A04: [
@@ -379,6 +426,17 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
     setSaved(true);
   }, [onSave, progress.answers]);
 
+  if (unit.id === 'A02') {
+    return (
+      <NicheOverlapLesson
+        unit={unit}
+        onSave={onSave}
+        inspectorOpen={inspectorOpen}
+        onToggleInspector={onToggleInspector}
+      />
+    );
+  }
+
   if (!definition || !run || !script) {
     return (
       <div className="development-view">
@@ -396,11 +454,9 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
   );
 
   const highlightFor = (chartId: string, labels: string[]): number | undefined => {
-    if (unit.id === 'A01' || chartId === 'a02-temperature') {
-      return nearestIndex(labels, Number(inputs.temperature));
-    }
-    if (chartId === 'a02-humidity') return nearestIndex(labels, Number(inputs.humidity));
-    if (unit.id === 'A03') return selectedGroup;
+    if (chartId === 'a01-response') return nearestIndex(labels, Number(inputs.temperature));
+    if (chartId === 'a01-humidity') return nearestIndex(labels, Number(inputs.humidity));
+    if (chartId === 'a03-prey') return nearestIndex(labels, Number(inputs.preyDensity));
     if (unit.id === 'A05') return nearestIndex(labels, clock.time);
     return undefined;
   };
