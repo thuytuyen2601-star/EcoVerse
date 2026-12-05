@@ -78,7 +78,7 @@ test('Phần hình thành kiến thức chỉ xuất hiện sau ghi nhận, phâ
     answers: { ...analyzed.answers, conclude: 'c'.repeat(MIN_CONCLUDE_LENGTH) },
   };
   assert.equal(knowledgeUnlocked(concluded), true);
-  assert.equal(phaseStatus('knowledge', concluded), 'current');
+  assert.equal(phaseStatus('knowledge', concluded), 'done');
   assert.equal(phaseUnlocked('apply', concluded), true);
 });
 
