@@ -1,102 +1,118 @@
-# ECO-LAB – Kiến trúc và mô hình dữ liệu V1.1
+# EcoVerse – Kiến trúc hệ thống
 
-## 1. Kiến trúc phân lớp
+> EcoVerse – Phòng thí nghiệm sinh thái số. Nền tảng học tập trực tuyến dùng mô phỏng tương tác cho
+> phần Sinh thái học, Sinh học 12 – bộ sách *Kết nối tri thức với cuộc sống*.
+> Tài liệu này thay thế bản kiến trúc ECO-LAB trước đây; mọi nhận diện trong mã nguồn, giao diện và tài liệu
+> đã được đổi sang EcoVerse.
 
-```text
-Presentation (React + TypeScript)
-  ├─ App shell / navigation
-  ├─ Module screens (A–D)
-  └─ Shared UI (chart, task guide, knowledge panel, data labels)
+## 1. Tổng quan
 
-Learning & Simulation
-  ├─ Learning flow: task → manipulation → observation → response → synthesis
-  ├─ Shared domain functions: response profile, resource allocation, descriptive overlap
-  ├─ Simulation state: controls, derived values, event-ready state
-  └─ Visualization: SVG / charts / result tables
+| Hạng mục | Lựa chọn |
+| --- | --- |
+| Kiểu ứng dụng | Ứng dụng web một trang (SPA), ưu tiên máy tính, responsive máy tính bảng/điện thoại |
+| Frontend | React 18 + TypeScript, Vite 6 |
+| Biểu tượng | lucide-react |
+| Mô hình tính toán | `src/engine/ecology.ts` – hàm thuần, tất định, có kiểm thử |
+| Lưu trữ kết quả | `localStorage` (`ecoverse-attempts`), xuất CSV; Supabase là tuỳ chọn |
+| Backend | Chưa bắt buộc ở Giai đoạn 1. Supabase client và SQL đã chuẩn bị trong `supabase/` |
+| Triển khai | Ảnh tĩnh Alpine/Nginx do AppJet dựng từ `npm run build` |
 
-Domain data
-  ├─ Module / lesson / task / question
-  ├─ Ecosystem / species / interaction
-  └─ Parameter / source / data-status
+Không có API riêng ở Giai đoạn 1: mọi mô phỏng chạy phía client để bảo đảm phản hồi tức thời trong lớp học
+và hoạt động khi mạng không ổn định. Khi bật Supabase, kết quả bài học có thể đồng bộ mà không phải đổi
+kiến trúc mô phỏng.
 
-Persistence
-  ├─ V1: localStorage + CSV export
-  └─ Target: Supabase Auth + PostgreSQL + Row Level Security
+## 2. Cấu trúc thư mục
+
+```
+index.html                 # Tiêu đề, meta, font – nhận diện EcoVerse
+src/
+  main.tsx                 # Điểm vào React
+  app/App.tsx              # Khung 3 vùng, điều hướng module, lưu/CSV kết quả
+  modules/ModuleExplorer.tsx  # Khu mô phỏng + bảng điều khiển cho từng bài A01–A07
+  components/
+    LineChart.tsx          # Biểu đồ đường SVG, chọn được điểm dữ liệu
+    LearningGuide.tsx      # Nhiệm vụ học tập theo bước, gợi ý, ghi nhận
+    KnowledgePanel.tsx     # Kiến thức hình thành
+    StatusPill.tsx         # Nhãn trạng thái Sẵn sàng / Đang phát triển / Theo kế hoạch
+  data/
+    modules.ts             # Bản đồ Module A–D và toàn bộ bài học
+    learning.ts            # Kịch bản nhiệm vụ, gợi ý, kiến thức từng bài
+    illustrative-data.json # Dữ liệu giả định, gắn nhãn ASSUMED
+  engine/
+    ecology.ts             # Mô hình phản ứng, phân bổ, chồng lấp, dịch chuyển ổ sinh thái
+    ecology.test.ts        # Kiểm thử bất biến của mô hình
+  lib/supabaseClient.ts    # Client tuỳ chọn, không chứa khoá bí mật
+  styles/global.css        # Hệ thống thiết kế và bố cục responsive
+  types/index.ts           # Kiểu dữ liệu dùng chung
+docs/ARCHITECTURE.md       # Tài liệu này
+supabase/                  # schema.sql, seed.sql, policies.sql (chuẩn bị cho giai đoạn sau)
+public/legacy/             # Nguyên mẫu HTML cũ, giữ để tham chiếu, không dùng trong sản phẩm
 ```
 
-## 2. Nguyên tắc thiết kế
-- Tách dữ liệu khỏi giao diện và thuật toán mô phỏng.
-- Mỗi bài học được định nghĩa bằng `lesson_id`, không gắn cứng vào tên trang.
-- Thành phần biểu đồ, nhiệm vụ, gợi ý, lưu kết quả dùng chung.
-- Thời gian hoạt ảnh (`animation_time`) tách khỏi thời gian sinh thái (`ecological_time`).
-- Mỗi tham số phải có trạng thái dữ liệu và phạm vi áp dụng.
-- Không tự động suy diễn cạnh tranh chỉ từ sự chồng lấp ổ sinh thái.
-- Mô hình minh họa phải gắn nhãn `ASSUMED`; không được diễn giải thành kết quả thực nghiệm.
+## 3. Bố cục ba vùng
 
-## 3. Bộ máy mô phỏng dùng chung hiện có
+1. **Vùng 1 – Nội dung:** thanh thương hiệu, tìm kiếm, danh sách Module A–D và bài học, trạng thái từng bài.
+   Thu gọn bằng nút “Nội dung” trên thanh trên; trên điện thoại trở thành ngăn kéo có lớp phủ.
+2. **Vùng 2 – Mô phỏng trung tâm:** tiêu đề bài, nhãn nguồn dữ liệu, biểu đồ tương tác, ghi chú khoa học.
+   Có nút “Mở rộng khu mô phỏng” để ẩn Vùng 3.
+3. **Vùng 3 – Bảng điều khiển:** thanh trượt điều khiển, kết quả quan sát, nhiệm vụ học tập, gợi ý, kiến thức
+   hình thành, lưu trữ kết quả.
 
-`src/engine/ecology.ts` hiện có ba hàm thuần, không phụ thuộc giao diện:
-- `illustrativeResponse(value, optimum, spread)`: đường phản ứng minh họa, giới hạn kết quả 0–100.
-- `allocateLimitedResource(supply, demands)`: phân bổ nguồn sống theo tỉ lệ nhu cầu trong tình huống thiếu hụt; tổng phân bổ không vượt nguồn cung.
-- `descriptiveOverlap(a, b)`: chỉ số mô tả chồng lấp giữa hai phân bố đã chuẩn hóa; không phải ngưỡng xác định cạnh tranh.
+Trạng thái mở/đóng vùng 1 và vùng 3 là cục bộ trong phiên, không cần máy chủ. Ở màn hình ≤1080px, Vùng 3
+chuyển xuống dưới Vùng 2; ≤900px Vùng 1 thành ngăn kéo.
 
-Đây là các quy tắc kỹ thuật phục vụ dạy học, không phải bộ phương trình sinh thái phổ quát. Mỗi module phải khai báo rõ phạm vi sử dụng và trạng thái dữ liệu.
+## 4. Mô hình mô phỏng
 
-## 4. Mô hình dữ liệu logic
+Mọi mô hình nằm trong `src/engine/ecology.ts` và là hàm thuần (không phụ thuộc React), nhờ vậy kiểm thử được
+bằng Node.
 
-| Thực thể | Khóa chính | Liên kết / mục đích |
-|---|---|---|
-| profiles | id = auth user id | Vai trò người dùng |
-| classes | id | Lớp, giáo viên phụ trách |
-| class_members | id | Liên kết học sinh với lớp |
-| modules | id | A, B, C, D |
-| lessons | id | A01, A02…; thuộc module |
-| ecosystems | id | Hệ sinh thái |
-| species | id | Loài và phân loại |
-| ecological_interactions | id | Quan hệ giữa các loài và bằng chứng |
-| ecological_factors | id | Nhân tố sinh thái và đơn vị |
-| simulation_configs | id | Cấu hình phiên bản của mô phỏng |
-| parameters | id | Giá trị, đơn vị, điều kiện, trạng thái dữ liệu |
-| data_sources | id | Tài liệu/nguồn của dữ liệu |
-| tasks | id | Nhiệm vụ theo thứ tự |
-| questions | id | Câu hỏi công khai cho người học |
-| question_keys | question_id | Đáp án và ghi chú chấm; chỉ admin được đọc |
-| attempts | id | Một lượt học/làm mô phỏng |
-| attempt_answers | id | Câu trả lời theo nhiệm vụ/câu hỏi |
-| simulation_events | id | Nhật ký sự kiện trong mô phỏng |
+| Hàm | Vai trò |
+| --- | --- |
+| `illustrativeResponse(value, optimum, spread)` | Phản ứng dạng chuông (Gauss) 0–100% theo một nhân tố |
+| `allocateLimitedResource(supply, demands)` | Phân bổ nguồn sống giới hạn theo tỉ lệ nhu cầu, tổng phân bổ ≤ nguồn cung |
+| `descriptiveOverlap(a, b)` | Chỉ số chồng lấp 0–1 sau khi chuẩn hoá hai prôfin |
+| `usageProfile(size, optimum, breadth)` | Sinh prôfin sử dụng nguồn sống theo nhóm |
+| `scaleDispersion(values, factor)` | Thu hẹp/mở rộng prôfin quanh giá trị trung bình |
+| `shiftProfile(values, shift)` | Dịch prôfin trên trục nguồn sống, nội suy giữa các nhóm |
 
-## 5. Quy ước trạng thái dữ liệu
+Ánh xạ bài học:
 
-| Mã | Ý nghĩa | Yêu cầu tối thiểu |
-|---|---|---|
-| `TEXTBOOK` | Kiến thức/dữ liệu từ SGK | Tên sách, trang/hình |
-| `EMPIRICAL` | Thực nghiệm | Tác giả, năm, bảng/hình, điều kiện nghiên cứu |
-| `ASSUMED` | Giả định minh họa | Ghi rõ mục đích và không diễn giải như thực nghiệm |
-| `CALCULATED` | Tính toán | Công thức và dữ liệu đầu vào |
-| `UNVERIFIED` | Chưa xác minh | Không dùng làm kết luận khoa học |
+- **A01:** `illustrativeResponse` theo nhiệt độ, chọn loài minh hoạ (ưa lạnh/ôn hoà/ưa ấm).
+- **A03:** `scaleDispersion` trên dữ liệu giả định → mức độ tập trung sử dụng nguồn sống.
+- **A04:** hai prôfin loài I/II + `descriptiveOverlap` + danh sách kiểm tra bằng chứng.
+- **A06:** `shiftProfile` mô phỏng phân hoá ổ sinh thái của loài II, so sánh chồng lấp trước/sau.
+- **A02, A05, A07:** đối chiếu nhiều nhân tố, phân bổ nguồn sống giới hạn, tình huống vận dụng.
 
-## 6. Luồng học tập thống nhất
-1. Nêu vấn đề/nhiệm vụ.
-2. Hướng dẫn thao tác cần thiết.
-3. Học sinh thao tác với biến mô phỏng.
-4. Hệ thống cập nhật đồ thị, đối tượng hoặc dữ liệu.
-5. Học sinh ghi nhận quan sát.
-6. Hệ thống cung cấp câu hỏi phân tích tiếp theo.
-7. Sau khi hoàn thành chuỗi nhiệm vụ, hiển thị kiến thức tổng kết.
-8. Lưu câu trả lời và kết quả lượt học.
+## 5. Ranh giới khoa học và nhãn dữ liệu
 
-## 7. Trạng thái triển khai V1.1
+- Mọi số liệu mặc định trong `illustrative-data.json` mang `data_status: ASSUMED` và được hiển thị công khai
+  bằng nhãn “Dữ liệu: giả định minh hoạ”.
+- `descriptiveOverlap` chỉ là chỉ số mô tả, **không** phải ngưỡng cạnh tranh. Giao diện A04 yêu cầu người học
+  xác nhận ba điều kiện (nguồn sống giới hạn, cùng khai thác, có tác động bất lợi) trước khi cho phép kết luận.
+- Quy tắc phân bổ theo tỉ lệ nhu cầu trong A05 chỉ minh hoạ nguyên tắc, không phải quy luật phân bổ phổ quát.
+- Kiến thức hình thành bám theo nội dung Sinh thái học lớp 12; phần diễn giải mô hình được ghi rõ là mô hình
+  giảng dạy.
 
-- **Đã có mã nguồn:** khung website và điều hướng đủ Module A–D; A01, A03, A04, A06; bổ sung A02, A05, A07; bộ máy hàm sinh thái dùng chung; lưu cục bộ và xuất CSV.
-- **Đã có kiểm thử logic:** 6 kiểm thử tự động cho hàm mô phỏng và cấu trúc nhiệm vụ Module A.
-- **Đã chuẩn bị:** schema SQL, seed nội dung, chính sách RLS, client Supabase tùy chọn và hướng dẫn triển khai.
-- **Chưa xác nhận:** cài dependencies/build Vite và kiểm thử trình duyệt do môi trường thực thi không truy cập được npm registry; kết nối Supabase thực tế cần URL + anon key của dự án; deploy cần quyền GitHub/Vercel.
+## 6. Dữ liệu và quyền riêng tư
 
-## 8. Ranh giới khoa học của Module A
-- A01: một nhân tố; đường cong nhiệt độ giả định.
-- A02: nhiều nhân tố; hiển thị phản ứng riêng theo nhiệt độ và độ ẩm, không tự ý nhân/cộng thành một công thức tổng hợp.
-- A03: một loài và phân bố sử dụng nguồn sống giả định.
-- A04: chồng lấp mô tả; không kết luận cạnh tranh chỉ từ chồng lấp.
-- A05: phân bổ tỉ lệ chỉ là cơ chế minh họa thiếu hụt nguồn sống.
-- A06: dữ liệu trước/sau giả định; thay đổi cách sử dụng nguồn sống không đồng nghĩa tiến hóa tức thời.
-- A07: tình huống vận dụng; yêu cầu học sinh nêu bằng chứng trước khi kết luận quan hệ sinh thái.
+- Giai đoạn 1 không gửi dữ liệu người học lên máy chủ. Kết quả lưu trong `localStorage` và có thể xuất CSV.
+- Khoá đọc cũ `eco-lab-attempts` được đọc một lần để giữ kết quả của người dùng cũ, sau đó ghi vào
+  `ecoverse-attempts`.
+- `src/lib/supabaseClient.ts` chỉ dùng biến môi trường công khai `VITE_SUPABASE_URL` và
+  `VITE_SUPABASE_ANON_KEY`; không bao giờ đặt service-role key trong biến của Vite.
+- `supabase/policies.sql` bật RLS cho các bảng dự kiến; chưa kích hoạt vì chưa có xác thực người học.
+
+## 7. Kiểm thử và chất lượng
+
+- `npm test` → `node --import tsx --test` chạy kiểm thử mô hình và kịch bản học tập.
+- `npm run build` → `tsc -b` (kiểm tra kiểu toàn bộ `src/`) rồi `vite build`.
+- `npm run typecheck` chạy riêng bước kiểm tra kiểu.
+- Kiểm thử mô hình tập trung vào bất biến: giá trị trong 0–100, phân bổ không vượt nguồn cung, chồng lấp
+  trong 0–1, dịch chuyển 0 giữ nguyên prôfin.
+
+## 8. Lộ trình Giai đoạn 2
+
+- Kích hoạt Module B (quan hệ sinh thái) và C (khám phá loài) với mô phỏng tương tác.
+- Bản đồ hệ sinh thái D với mạng lưới thức ăn và dòng năng lượng.
+- Đăng nhập giáo viên/học sinh, đồng bộ kết quả qua Supabase, báo cáo lớp học.
+- Bổ sung dữ liệu thực nghiệm có nguồn trích dẫn cho từng mô hình, tách khỏi dữ liệu giả định.
