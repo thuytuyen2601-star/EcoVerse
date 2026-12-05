@@ -10,8 +10,6 @@ import {
   GraduationCap,
   HardDrive,
   History,
-  Home,
-  Info,
   Layers,
   Link2,
   Lock,
@@ -504,7 +502,7 @@ function ModulesPage({ attempts }: { attempts: SavedAttempt[] }) {
               Giới thiệu mô-đun <ArrowRight size={14} />
             </a>
           </div>
-          <p>{module.description}</p>
+          <p>{module.subtitle}</p>
           <ul className="unit-table">
             {module.units.map((unit) => (
               <li key={unit.id}>
@@ -542,9 +540,8 @@ function ModulePage({ moduleId, attempts }: { moduleId: string; attempts: SavedA
       <PageHead
         eyebrow={`MODULE ${module.id}`}
         title={module.title}
-        lead={module.description ?? module.subtitle}
+        lead={module.subtitle}
       />
-      <BackendNotice backend="local" />
       <section className="panel-block">
         <h2>Bài học</h2>
         <ul className="unit-table">
