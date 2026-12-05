@@ -9,6 +9,7 @@
  */
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 import type { SavedAttempt } from '../types';
+import { migrateAttempts, migrateProgressRecord } from '../engine/unitMigration';
 
 export type Role = 'guest' | 'student' | 'teacher' | 'admin';
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'offline';
@@ -262,6 +263,20 @@ export interface LoadResult {
   error?: string;
 }
 
+/**
+ * Quy đổi dữ liệu đã lưu về cấu trúc Module A mới (A01–A03) trước khi dùng.
+ * Áp dụng cho cả bản ghi trên Supabase lẫn bản cục bộ, nên tiến trình cũ
+ * (A01–A07) vẫn đọc được và không gây lỗi trang.
+ */
+function migrateSnapshot(snapshot: WorkspaceSnapshot | null): WorkspaceSnapshot | null {
+  if (!snapshot) return snapshot;
+  return {
+    ...snapshot,
+    attempts: migrateAttempts(snapshot.attempts ?? []),
+    progress: migrateProgressRecord(snapshot.progress ?? {}),
+  };
+}
+
 /** Đọc dữ liệu: ưu tiên Supabase, quay về cục bộ nếu chưa cấu hình hoặc lỗi. */
 export async function loadWorkspace(): Promise<LoadResult> {
   if (isSupabaseConfigured && supabase) {
@@ -274,18 +289,21 @@ export async function loadWorkspace(): Promise<LoadResult> {
         .maybeSingle();
       if (error) throw new Error(error.message);
       if (data?.snapshot) {
-        return { snapshot: data.snapshot as WorkspaceSnapshot, backend: 'supabase' };
+        return { snapshot: migrateSnapshot(data.snapshot as WorkspaceSnapshot), backend: 'supabase' };
       }
       return { snapshot: null, backend: 'supabase' };
     } catch (error) {
       return {
-        snapshot: readLocal<WorkspaceSnapshot | null>(LOCAL_KEYS.workspace, null),
+        snapshot: migrateSnapshot(readLocal<WorkspaceSnapshot | null>(LOCAL_KEYS.workspace, null)),
         backend: 'local',
         error: error instanceof Error ? error.message : 'Không đọc được Supabase',
       };
     }
   }
-  return { snapshot: readLocal<WorkspaceSnapshot | null>(LOCAL_KEYS.workspace, null), backend: 'local' };
+  return {
+    snapshot: migrateSnapshot(readLocal<WorkspaceSnapshot | null>(LOCAL_KEYS.workspace, null)),
+    backend: 'local',
+  };
 }
 
 /** Lưu dữ liệu, không ghi đè bản mới hơn bằng bản cũ. */
