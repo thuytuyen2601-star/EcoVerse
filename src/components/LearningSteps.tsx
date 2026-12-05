@@ -1,17 +1,12 @@
 import { useMemo, useState } from 'react';
 import {
   BookOpen,
-  Brain,
   Check,
-  Eye,
+  ChevronRight,
   Lightbulb,
   Lock,
-  PenLine,
   RotateCcw,
   Save,
-  SlidersHorizontal,
-  Sparkles,
-  Target,
 } from 'lucide-react';
 import type {
   AnswerKey,
@@ -44,16 +39,22 @@ interface Props {
   onSave: () => void;
 }
 
-const PHASE_ICON: Record<PhaseId, typeof Target> = {
-  mission: Target,
-  action: SlidersHorizontal,
-  observe: Eye,
-  record: PenLine,
-  analyze: Brain,
-  conclude: Sparkles,
-  knowledge: BookOpen,
-  apply: Check,
-};
+type WizardId = 'mission' | 'practice' | 'record' | 'insight' | 'apply';
+
+interface WizardStep {
+  id: WizardId;
+  title: string;
+  phases: PhaseId[];
+}
+
+/** 5 bước gộp từ 8 pha học tập; mỗi bước chỉ mở khi bước trước đã hoàn thành. */
+const WIZARD: WizardStep[] = [
+  { id: 'mission', title: 'Nhiệm vụ', phases: ['mission'] },
+  { id: 'practice', title: 'Thao tác & quan sát', phases: ['action', 'observe'] },
+  { id: 'record', title: 'Ghi nhận', phases: ['record'] },
+  { id: 'insight', title: 'Hình thành kiến thức', phases: ['analyze', 'conclude', 'knowledge'] },
+  { id: 'apply', title: 'Vận dụng', phases: ['apply'] },
+];
 
 const LOCK_MESSAGE: Record<PhaseId, string> = {
   mission: '',
@@ -65,6 +66,20 @@ const LOCK_MESSAGE: Record<PhaseId, string> = {
   knowledge: `Hãy viết nhận xét của bạn (tối thiểu ${MIN_CONCLUDE_LENGTH} ký tự) để mở phần hình thành kiến thức.`,
   apply: 'Phần hình thành kiến thức mở sau khi bạn hoàn thành nhận xét.',
 };
+
+function phaseLabel(phase: PhaseId): string {
+  const labels: Record<PhaseId, string> = {
+    mission: 'Nhiệm vụ',
+    action: 'Thao tác',
+    observe: 'Quan sát',
+    record: 'Ghi nhận',
+    analyze: 'Phân tích',
+    conclude: 'Rút ra nhận xét',
+    knowledge: 'Hình thành kiến thức',
+    apply: 'Vận dụng',
+  };
+  return labels[phase];
+}
 
 function AnswerBox({
   value,
@@ -111,24 +126,182 @@ export default function LearningSteps({
   onSave,
 }: Props) {
   const [revealedHints, setRevealedHints] = useState(0);
+  const [openStep, setOpenStep] = useState<WizardId | null>(null);
+
   const done = useMemo(
     () => completedPhaseCount(progress, script.minInteractions),
     [progress, script.minInteractions],
   );
   const knowledgeReady = knowledgeUnlocked(progress);
-  const canSave = phaseUnlocked('apply', progress, script.minInteractions) && progress.answers.apply.trim().length >= 15;
+  const canSave =
+    phaseUnlocked('apply', progress, script.minInteractions) && progress.answers.apply.trim().length >= 15;
   const hintsAllowed = mode === 'discovery' && teacher.guidance;
+
+  const states = WIZARD.map((step) => {
+    const statuses = step.phases.map((phase) => phaseStatus(phase, progress, script.minInteractions));
+    if (statuses.every((status) => status === 'done')) return 'done' as const;
+    if (statuses[0] === 'locked') return 'locked' as const;
+    return 'open' as const;
+  });
+  const currentIndex = Math.max(0, states.findIndex((state) => state !== 'done'));
+  const activeId = openStep ?? WIZARD[currentIndex].id;
+  const firstLocked = states.findIndex((state) => state === 'locked');
+
+  const renderPhase = (phase: PhaseId) => {
+    switch (phase) {
+      case 'mission':
+        return (
+          <>
+            <p>{script.mission}</p>
+            <button
+              className="btn secondary small"
+              onClick={() => onAcknowledge('mission')}
+              disabled={progress.acknowledged.mission}
+            >
+              {progress.acknowledged.mission ? 'Đã xác nhận nhiệm vụ' : 'Tôi đã hiểu nhiệm vụ'}
+            </button>
+          </>
+        );
+      case 'action':
+        return (
+          <>
+            <p>{script.action}</p>
+            <p className="step-note">
+              Số thao tác đã thực hiện: <strong>{progress.interactions}</strong>
+              {progress.interactions < script.minInteractions
+                ? ` · cần ít nhất ${script.minInteractions} thao tác`
+                : ' · đã đủ điều kiện ghi nhận'}
+            </p>
+          </>
+        );
+      case 'observe':
+        return (
+          <>
+            <ul className="observe-list">
+              {script.observe.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <button
+              className="btn secondary small"
+              onClick={() => onAcknowledge('observe')}
+              disabled={progress.acknowledged.observe || progress.interactions < 1}
+            >
+              {progress.acknowledged.observe
+                ? 'Đã xác nhận quan sát'
+                : progress.interactions < 1
+                  ? 'Hãy thao tác mô phỏng trước'
+                  : 'Tôi đã quan sát biểu đồ và số liệu'}
+            </button>
+          </>
+        );
+      case 'record':
+        return (
+          <>
+            <p>{script.record}</p>
+            <AnswerBox
+              id="answer-record"
+              value={progress.answers.record}
+              onChange={(value) => onAnswer('record', value)}
+              placeholder="Ghi lại số liệu/quan sát của bạn trước khi xem giải thích…"
+              min={MIN_RECORD_LENGTH}
+            />
+          </>
+        );
+      case 'analyze':
+        return (
+          <>
+            <ul className="question-list">
+              {script.analyze.map((question) => (
+                <li key={question}>{question}</li>
+              ))}
+            </ul>
+            <AnswerBox
+              id="answer-analyze"
+              value={progress.answers.analyze}
+              onChange={(value) => onAnswer('analyze', value)}
+              placeholder="Trả lời câu hỏi dẫn dắt bằng lập luận của bạn…"
+              min={MIN_ANALYZE_LENGTH}
+            />
+          </>
+        );
+      case 'conclude':
+        return (
+          <>
+            <p>{script.conclude}</p>
+            <AnswerBox
+              id="answer-conclude"
+              value={progress.answers.conclude}
+              onChange={(value) => onAnswer('conclude', value)}
+              placeholder="Tự phát biểu nhận xét/quy luật bạn rút ra…"
+              min={MIN_CONCLUDE_LENGTH}
+            />
+          </>
+        );
+      case 'knowledge':
+        return (
+          <>
+            {!teacher.explanations ? (
+              <p className="step-note">
+                Giáo viên đang tắt phần giải thích khoa học. Bạn vẫn có thể tiếp tục phần vận dụng.
+              </p>
+            ) : (
+              <div className="knowledge-body">
+                <p>{script.knowledge}</p>
+                {script.textbook && (
+                  <p className="textbook-note">
+                    <BookOpen size={14} /> {script.textbook}
+                  </p>
+                )}
+              </div>
+            )}
+            {!knowledgeReady && <p className="step-locked">Hoàn thành nhận xét để mở nội dung.</p>}
+          </>
+        );
+      case 'apply':
+        return (
+          <>
+            <p>{script.apply}</p>
+            <AnswerBox
+              id="answer-apply"
+              value={progress.answers.apply}
+              onChange={(value) => onAnswer('apply', value)}
+              placeholder="Vận dụng vào tình huống mới…"
+              min={15}
+            />
+            <div className="step-actions">
+              <button className="btn primary small" onClick={onSave} disabled={!canSave}>
+                <Save size={14} />
+                {saved ? 'Đã lưu kết quả' : 'Lưu kết quả bài học'}
+              </button>
+              <button
+                className="btn ghost small"
+                onClick={() => {
+                  setOpenStep(null);
+                  onReset();
+                }}
+              >
+                <RotateCcw size={14} />
+                Làm lại
+              </button>
+            </div>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="learning-steps">
       <div className="steps-head">
         <div>
-          <span className="eyebrow">TIẾN TRÌNH HỌC TẬP</span>
-          <h2>8 bước khám phá</h2>
+          <span className="eyebrow">NHIỆM VỤ HỌC TẬP</span>
+          <h2>
+            Bước {Math.min(currentIndex + 1, WIZARD.length)}/{WIZARD.length}
+          </h2>
         </div>
-        <span className="steps-progress">
-          {done}/8
-        </span>
+        <span className="steps-progress">{done}/8</span>
       </div>
 
       <div className="steps-bar" aria-hidden="true">
@@ -140,14 +313,55 @@ export default function LearningSteps({
         ))}
       </div>
 
+      <ol className="wizard-list">
+        {WIZARD.map((step, index) => {
+          const state = states[index];
+          const expanded = activeId === step.id && state !== 'locked';
+          return (
+            <li key={step.id} className={`wizard-step ${state} ${expanded ? 'expanded' : ''}`}>
+              <button
+                className="wizard-step-head"
+                onClick={() => setOpenStep(step.id)}
+                disabled={state === 'locked'}
+                aria-expanded={expanded}
+              >
+                <span className="wizard-index">
+                  {state === 'done' ? <Check size={12} /> : index + 1}
+                </span>
+                <span className="wizard-title">{step.title}</span>
+                {state === 'locked' && <Lock size={13} className="wizard-lock" />}
+                {state !== 'locked' && <ChevronRight size={14} className="wizard-chev" />}
+              </button>
+
+              {expanded && (
+                <div className="wizard-step-body">
+                  {step.phases.map((phase) => (
+                    <div key={phase} className="wizard-phase">
+                      {step.phases.length > 1 && (
+                        <span className="wizard-phase-label">{phaseLabel(phase)}</span>
+                      )}
+                      {renderPhase(phase)}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {state === 'locked' && index === firstLocked && (
+                <p className="wizard-lock-msg">{LOCK_MESSAGE[step.phases[0]]}</p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
       {hintsAllowed && (
-        <div className="hint-box">
+        <div className="hint-box compact">
           <div className="hint-head">
-            <Lightbulb size={15} />
-            <strong>Gợi ý theo mức độ</strong>
+            <Lightbulb size={14} />
+            <strong>Gợi ý</strong>
             <span className="hint-level">Mức {Math.min(revealedHints, 3)}/3</span>
           </div>
-          {revealedHints > 0 ? (
+          {revealedHints > 0 && (
             <ul className="hint-list">
               {script.hints.slice(0, revealedHints).map((hint, index) => (
                 <li key={hint}>
@@ -155,13 +369,9 @@ export default function LearningSteps({
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="hint-empty">
-              Tự quan sát trước. Chỉ mở gợi ý khi đã thử ít nhất một thao tác.
-            </p>
           )}
           <button
-            className="btn ghost small"
+            className="link-btn"
             onClick={() => setRevealedHints((value) => Math.min(3, value + 1))}
             disabled={revealedHints >= 3}
           >
@@ -169,177 +379,6 @@ export default function LearningSteps({
           </button>
         </div>
       )}
-
-      <ol className="step-list">
-        {PHASE_ORDER.map((phase, index) => {
-          const status = phaseStatus(phase, progress, script.minInteractions);
-          const Icon = PHASE_ICON[phase];
-          const locked = status === 'locked';
-          return (
-            <li key={phase} className={`step-card ${status}`} data-phase={phase}>
-              <div className="step-card-head">
-                <span className="step-index">{index + 1}</span>
-                <Icon size={16} />
-                <strong>{phaseLabel(phase)}</strong>
-                {status === 'done' && <Check size={15} className="step-done-icon" />}
-                {locked && <Lock size={14} className="step-lock-icon" />}
-              </div>
-
-              {locked ? (
-                <p className="step-locked">{LOCK_MESSAGE[phase]}</p>
-              ) : (
-                <div className="step-body">
-                  {phase === 'mission' && (
-                    <>
-                      <p>{script.mission}</p>
-                      <button
-                        className="btn secondary small"
-                        onClick={() => onAcknowledge('mission')}
-                        disabled={progress.acknowledged.mission}
-                      >
-                        {progress.acknowledged.mission ? 'Đã xác nhận nhiệm vụ' : 'Tôi đã hiểu nhiệm vụ'}
-                      </button>
-                    </>
-                  )}
-
-                  {phase === 'action' && (
-                    <>
-                      <p>{script.action}</p>
-                      <p className="step-note">
-                        Số thao tác đã thực hiện: <strong>{progress.interactions}</strong>
-                        {progress.interactions < script.minInteractions
-                          ? ` · cần ít nhất ${script.minInteractions} thao tác`
-                          : ' · đã đủ điều kiện ghi nhận'}
-                      </p>
-                    </>
-                  )}
-
-                  {phase === 'observe' && (
-                    <>
-                      <ul className="observe-list">
-                        {script.observe.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                      <button
-                        className="btn secondary small"
-                        onClick={() => onAcknowledge('observe')}
-                        disabled={progress.acknowledged.observe || progress.interactions < 1}
-                      >
-                        {progress.acknowledged.observe
-                          ? 'Đã xác nhận quan sát'
-                          : progress.interactions < 1
-                            ? 'Hãy thao tác mô phỏng trước'
-                            : 'Tôi đã quan sát biểu đồ và số liệu'}
-                      </button>
-                    </>
-                  )}
-
-                  {phase === 'record' && (
-                    <>
-                      <p>{script.record}</p>
-                      <AnswerBox
-                        id="answer-record"
-                        value={progress.answers.record}
-                        onChange={(value) => onAnswer('record', value)}
-                        placeholder="Ghi lại số liệu/quan sát của bạn trước khi xem giải thích…"
-                        min={MIN_RECORD_LENGTH}
-                      />
-                    </>
-                  )}
-
-                  {phase === 'analyze' && (
-                    <>
-                      <ul className="question-list">
-                        {script.analyze.map((question) => (
-                          <li key={question}>{question}</li>
-                        ))}
-                      </ul>
-                      <AnswerBox
-                        id="answer-analyze"
-                        value={progress.answers.analyze}
-                        onChange={(value) => onAnswer('analyze', value)}
-                        placeholder="Trả lời câu hỏi dẫn dắt bằng lập luận của bạn…"
-                        min={MIN_ANALYZE_LENGTH}
-                      />
-                    </>
-                  )}
-
-                  {phase === 'conclude' && (
-                    <>
-                      <p>{script.conclude}</p>
-                      <AnswerBox
-                        id="answer-conclude"
-                        value={progress.answers.conclude}
-                        onChange={(value) => onAnswer('conclude', value)}
-                        placeholder="Tự phát biểu nhận xét/quy luật bạn rút ra…"
-                        min={MIN_CONCLUDE_LENGTH}
-                      />
-                    </>
-                  )}
-
-                  {phase === 'knowledge' && (
-                    <>
-                      {!teacher.explanations ? (
-                        <p className="step-note">
-                          Giáo viên đang tắt phần giải thích khoa học. Bạn vẫn có thể tiếp tục phần vận dụng.
-                        </p>
-                      ) : (
-                        <div className="knowledge-body">
-                          <p>{script.knowledge}</p>
-                          {script.textbook && (
-                            <p className="textbook-note">
-                              <BookOpen size={14} /> {script.textbook}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                      {!knowledgeReady && <p className="step-locked">Hoàn thành nhận xét để mở nội dung.</p>}
-                    </>
-                  )}
-
-                  {phase === 'apply' && (
-                    <>
-                      <p>{script.apply}</p>
-                      <AnswerBox
-                        id="answer-apply"
-                        value={progress.answers.apply}
-                        onChange={(value) => onAnswer('apply', value)}
-                        placeholder="Vận dụng vào tình huống mới…"
-                        min={15}
-                      />
-                      <div className="step-actions">
-                        <button className="btn primary small" onClick={onSave} disabled={!canSave}>
-                          <Save size={14} />
-                          {saved ? 'Đã lưu kết quả' : 'Lưu kết quả bài học'}
-                        </button>
-                        <button className="btn ghost small" onClick={onReset}>
-                          <RotateCcw size={14} />
-                          Làm lại tiến trình
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
     </div>
   );
-}
-
-function phaseLabel(phase: PhaseId): string {
-  const labels: Record<PhaseId, string> = {
-    mission: 'Nhiệm vụ',
-    action: 'Thao tác',
-    observe: 'Quan sát',
-    record: 'Ghi nhận',
-    analyze: 'Phân tích',
-    conclude: 'Rút ra nhận xét',
-    knowledge: 'Hình thành kiến thức',
-    apply: 'Vận dụng',
-  };
-  return labels[phase];
 }
