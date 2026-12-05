@@ -72,7 +72,7 @@ function App() {
     }));
   }, [query]);
 
-  const saveAttempt = (answers: Record<number, string>) => {
+  const saveAttempt = (answers: Record<string, string>) => {
     const item: SavedAttempt = {
       id: globalThis.crypto?.randomUUID?.() ?? `attempt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       moduleId: activeModule,
@@ -98,7 +98,7 @@ function App() {
           attempt.moduleId,
           attempt.unitId,
           attempt.createdAt,
-          Number(index) + 1,
+          LEARNING_PHASES.find((phase) => phase.id === index)?.label ?? index,
           value,
         ]),
       ),
