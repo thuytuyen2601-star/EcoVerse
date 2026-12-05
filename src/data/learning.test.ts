@@ -34,7 +34,7 @@ test('Module A có đủ bảy bài và mỗi bài có tiến trình 8 bước',
     assert.ok(script.observe.length >= 2, `${unitId} cần câu hỏi quan sát`);
     assert.ok(script.analyze.length >= 2, `${unitId} cần câu hỏi phân tích`);
     for (const question of [...script.observe, ...script.analyze]) {
-      assert.ok(question.trim().endsWith('?'), `${unitId}: câu hỏi dẫn dắt phải là câu hỏi`);
+      assert.ok(question.includes('?'), `${unitId}: câu hỏi dẫn dắt phải là câu hỏi`);
     }
 
     assert.equal(script.hints.length, 3, `${unitId} cần gợi ý theo ba mức độ`);

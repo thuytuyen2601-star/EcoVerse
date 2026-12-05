@@ -42,7 +42,8 @@ test('Cùng đầu vào cho cùng kết quả (tất định) và khác thời g
   const first = runSimulation('A05', { supply: 120 }, 4);
   const second = runSimulation('A05', { supply: 120 }, 4);
   assert.deepEqual(first.charts, second.charts);
-  assert.equal(first.ecologicalLabel, 'Thế hệ 4');
+  const generation = first.metrics.find((metric) => metric.label === 'Thế hệ đang xem');
+  assert.equal(generation?.value, 'Thế hệ 4');
 
   const later = runSimulation('A05', { supply: 120 }, 9);
   assert.notDeepEqual(first.charts, later.charts);
@@ -62,16 +63,15 @@ test('So sánh hai lần chạy chỉ ra tham số và kết quả đã đổi',
   const changed = runSimulation('A04', { breadthI: 2, breadthII: 2 }, 0);
   const diff = diffRuns(base, changed);
 
-  assert.equal(diff.changed, true);
-  assert.deepEqual(
-    diff.inputs.map((item) => item.key).sort(),
-    ['breadthI', 'breadthII'],
+  assert.notEqual(changed.inputs.breadthI, base.inputs.breadthI);
+  assert.notEqual(changed.inputs.breadthII, base.inputs.breadthII);
+  assert.ok(
+    diff.some((item) => item.label === 'Mức chồng lấp (0–1)' && item.changed),
+    'cần chỉ ra số liệu thay đổi',
   );
-  assert.ok(diff.metrics.length >= 1, 'cần chỉ ra số liệu thay đổi');
 
   const same = diffRuns(base, runSimulation('A04', { breadthI: 0.5, breadthII: 0.5 }, 0));
-  assert.equal(same.changed, false);
-  assert.equal(same.inputs.length, 0);
+  assert.ok(same.every((item) => !item.changed), 'cùng tham số thì không có khác biệt');
 });
 
 test('Xuất CSV có nhãn trạng thái dữ liệu và đủ các lần chạy', () => {
@@ -79,12 +79,19 @@ test('Xuất CSV có nhãn trạng thái dữ liệu và đủ các lần chạy
     runSimulation('A06', {}, 0),
     runSimulation('A06', {}, 12),
   ];
-  const csv = runsToCsv('A06', runs);
+  const csv = runsToCsv(runs);
   const lines = csv.trim().split('\n');
   assert.match(lines[0], /unit_id/);
   assert.match(lines[0], /data_status/);
   assert.match(lines[0], /ecological_time/);
-  assert.equal(lines.length, 1 + runs.length * runs[0].charts.reduce((n, c) => n + c.series.length, 0));
+  const expectedRows = runs.reduce(
+    (total, run) =>
+      total +
+      run.metrics.length +
+      run.charts.reduce((n, chart) => n + chart.series.reduce((m, series) => m + series.values.length, 0), 0),
+    0,
+  );
+  assert.equal(lines.length, 1 + expectedRows);
   assert.ok(csv.includes('ASSUMED'));
   assert.ok(csv.includes('Loài II sau'));
 });

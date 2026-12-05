@@ -90,8 +90,8 @@ test('A04: chồng lấp tăng khi hai phổ rộng ra và chỉ số không ph�
   assert.equal(chart.series.length, 2);
   assert.ok(chart.note?.includes('không phải ngưỡng cạnh tranh') || chart.note?.includes('mô tả'));
   assert.ok(
-    !broad.metrics.some((metric) => metric.label.includes('Kết luận cạnh tranh')),
-    'chồng lấp không đủ để kết luận cạnh tranh',
+    broad.metrics.every((metric) => !/loại trừ/i.test(metric.value)),
+    'chồng lấp không đủ để kết luận loại trừ',
   );
 });
 
