@@ -11,16 +11,27 @@ export const modules: ModuleDefinition[] = [
     title: 'Ổ sinh thái',
     subtitle: 'Niche ecology',
     description:
-      'Khám phá giới hạn sinh thái, vùng sử dụng nguồn sống, sự chồng lấp và phân hoá ổ sinh thái theo từng nhân tố.',
+      'Khám phá giới hạn sinh thái, ổ sinh thái chung từ nhiều nhân tố, sự chồng lấp, cạnh tranh và phân li ổ sinh thái qua ba bài học thống nhất.',
     status: 'available',
     units: [
-      { id: 'A01', title: 'Ổ sinh thái theo một nhân tố', subtitle: 'Khảo sát phản ứng theo nhiệt độ', status: 'available' },
-      { id: 'A02', title: 'Ổ sinh thái theo nhiều nhân tố', subtitle: 'Đối chiếu phản ứng theo nhiệt độ và độ ẩm', status: 'available' },
-      { id: 'A03', title: 'Đường cong sử dụng nguồn sống', subtitle: 'Đọc và phân tích mức độ sử dụng tài nguyên', status: 'available' },
-      { id: 'A04', title: 'Sự chồng lấp ổ sinh thái', subtitle: 'Đối chiếu hai loài và vùng sử dụng chung', status: 'available' },
-      { id: 'A05', title: 'Cạnh tranh nguồn sống giới hạn', subtitle: 'Khảo sát phân bổ khi nguồn sống khan hiếm', status: 'available' },
-      { id: 'A06', title: 'Phân hoá ổ sinh thái', subtitle: 'So sánh biểu đồ trước và sau khi phân hoá', status: 'available' },
-      { id: 'A07', title: 'Tổng kết và vận dụng', subtitle: 'Vận dụng kiến thức vào tình huống sinh thái', status: 'available' },
+      {
+        id: 'A01',
+        title: 'Khám phá ổ sinh thái',
+        subtitle: 'Một nhân tố sinh thái và ổ sinh thái chung từ nhiều nhân tố',
+        status: 'available',
+      },
+      {
+        id: 'A02',
+        title: 'Chồng lấp, cạnh tranh và phân li ổ sinh thái',
+        subtitle: 'Chuỗi 4 nhiệm vụ: chồng lấp → cạnh tranh → hệ quả → tiến hoá',
+        status: 'available',
+      },
+      {
+        id: 'A03',
+        title: 'Khám phá và vận dụng',
+        subtitle: 'Bọ rùa sáu đốm (Menochilus sexmaculatus) và tình huống thực tiễn',
+        status: 'available',
+      },
     ],
   },
   {
