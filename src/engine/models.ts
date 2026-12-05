@@ -27,6 +27,7 @@ import {
   usageProfile,
 } from './ecology';
 import illustrative from '../data/illustrative-data.json';
+import { A01_MERGED, A02_LESSON, A03_LADYBIRD } from './modelsModuleA';
 
 const num = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -68,7 +69,7 @@ const A06_SOURCE =
 /* A01 – Ổ sinh thái theo một nhân tố                                  */
 /* ------------------------------------------------------------------ */
 
-const A01: SimulationDefinition = {
+export const A01_LEGACY: SimulationDefinition = {
   unitId: 'A01',
   title: 'Ổ sinh thái theo một nhân tố sinh thái',
   dataStatus: 'CALCULATED',
@@ -144,7 +145,7 @@ const A01: SimulationDefinition = {
 /* A02 – Ổ sinh thái tổng thể, nhiều nhân tố                           */
 /* ------------------------------------------------------------------ */
 
-const A02: SimulationDefinition = {
+export const A02_LEGACY: SimulationDefinition = {
   unitId: 'A02',
   title: 'Ổ sinh thái tổng thể và nhiều nhân tố sinh thái',
   dataStatus: 'CALCULATED',
@@ -229,7 +230,7 @@ const A02: SimulationDefinition = {
 /* A03 – Đường cong sử dụng nguồn sống                                 */
 /* ------------------------------------------------------------------ */
 
-const A03: SimulationDefinition = {
+export const A03_LEGACY: SimulationDefinition = {
   unitId: 'A03',
   title: 'Đường cong sử dụng nguồn sống',
   dataStatus: 'CALCULATED',
@@ -678,11 +679,17 @@ const A07: SimulationDefinition = {
 };
 
 export const SIMULATIONS: Record<string, SimulationDefinition> = {
-  A01,
-  A02,
-  A03,
+  // Module A sau khi gộp còn ba bài học thống nhất.
+  A01: A01_MERGED,
+  A02: A02_LESSON,
+  A03: A03_LADYBIRD,
+  // Các định nghĩa cũ được giữ lại để đọc được lịch sử phiên bản và dữ liệu
+  // đã lưu của A04–A07; chúng không còn xuất hiện trên thanh điều hướng.
   A04,
   A05,
   A06,
   A07,
+  A01_LEGACY,
+  A02_LEGACY,
+  A03_LEGACY,
 };
