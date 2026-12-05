@@ -185,7 +185,7 @@ export const learningScripts: Record<string, LearningScript> = {
       'Đối chiếu chiều cao hai đường tại từng nhóm kích thước.',
       'Loài II tăng mạnh ở nhóm rất nhỏ, giảm ở nhóm trung bình; chồng lấp với loài I vì thế giảm dần theo thế hệ.',
     ],
-    minInteractions: 2,
+    minInteractions: 3,
     textbook: 'SGK Sinh học 12 – Kết nối tri thức: Hình 26.6 về phân hoá ổ sinh thái.',
   },
   A07: {
