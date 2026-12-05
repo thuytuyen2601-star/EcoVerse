@@ -1,0 +1,31 @@
+{
+  "A01": {
+    "data_status": "ASSUMED",
+    "purpose": "Minh họa phản ứng theo một nhân tố sinh thái; không đại diện loài cụ thể.",
+    "factor": "temperature",
+    "unit": "°C",
+    "range": [0, 40],
+    "illustrative_peak": 20,
+    "note": "Đường cong phản ứng trong giao diện là mô hình giả định."
+  },
+  "A03": {
+    "data_status": "ASSUMED",
+    "resource_groups": ["A", "B", "C", "D", "E"],
+    "use_values": [12, 35, 82, 64, 28]
+  },
+  "A04": {
+    "data_status": "ASSUMED",
+    "resource_groups": ["A", "B", "C", "D", "E"],
+    "species_I": [10, 35, 80, 60, 25],
+    "species_II": [5, 30, 70, 45, 40],
+    "note": "Chồng lấp không tự động chứng minh cạnh tranh."
+  },
+  "A06": {
+    "data_status": "ASSUMED",
+    "food_size_groups": ["Rất nhỏ", "Nhỏ", "Trung bình", "Lớn", "Rất lớn"],
+    "species_I": [10, 25, 45, 15, 5],
+    "species_II_before": [12, 24, 42, 18, 4],
+    "species_II_after": [35, 30, 20, 10, 5],
+    "note": "Dữ liệu giả định để luyện đọc và so sánh biểu đồ."
+  }
+}

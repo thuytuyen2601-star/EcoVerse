@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECO-LAB | Prototype 1A – Ổ sinh thái</title>
+<style>
+:root{
+  --forest:#245b45;--leaf:#6f9e76;--leaf-dark:#477d58;--paper:#f7f8f4;
+  --panel:#ffffff;--line:#dce5dc;--ink:#203329;--muted:#64756a;
+  --blue:#377eb8;--orange:#e69f24;--purple:#8064a2;--red:#bd5b55;
+  --pale:#edf4ec;--shadow:0 5px 20px rgba(31,67,45,.07);--radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Be Vietnam Pro",sans-serif;font-size:14px}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{height:62px;background:var(--forest);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.3px;font-size:18px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:#dcebdc;color:var(--forest);display:grid;place-items:center;font-size:20px}
+.toplinks{display:flex;gap:18px;color:#e5eee7;font-size:13px}
+.toplinks span{opacity:.9}
+.pagehead{padding:15px 22px 12px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.pagehead h1{font-size:21px;margin:0 0 5px;color:var(--forest)}
+.pagehead p{margin:0;color:var(--muted);font-size:13px}
+.progress-wrap{min-width:220px}
+.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:6px}
+.progress{height:7px;background:#e2e9e1;border-radius:20px;overflow:hidden}
+.progress>span{display:block;height:100%;width:25%;background:var(--leaf-dark);border-radius:20px;transition:width .25s}
+.app{display:grid;grid-template-columns:205px minmax(380px,1fr) 270px;gap:13px;padding:0 16px 14px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.sidebar{padding:14px 11px}
+.side-title,.eyebrow{font-size:10px;letter-spacing:1px;font-weight:800;color:#809087;text-transform:uppercase}
+.module-name{font-weight:800;color:var(--forest);font-size:14px;margin:7px 5px 14px}
+.navitem{display:flex;align-items:flex-start;gap:9px;padding:11px 9px;border-radius:10px;margin:4px 0;color:#53645a;cursor:pointer;line-height:1.35}
+.navitem .num{width:25px;height:25px;flex:none;border-radius:8px;background:#edf2ec;display:grid;place-items:center;font-size:11px;font-weight:800}
+.navitem.active{background:#eaf3e9;color:var(--forest);font-weight:700}
+.navitem.active .num{background:var(--forest);color:white}
+.navitem small{display:block;font-size:10px;color:#829087;font-weight:400;margin-top:2px}
+.sidebar-note{margin:16px 4px 0;padding:10px;background:#f4f7f2;border-radius:10px;color:#66776c;font-size:11px;line-height:1.5}
+.center{padding:16px;min-width:0}
+.screen-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.screen-head h2{font-size:18px;margin:0 0 4px;color:var(--forest)}
+.screen-head p{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+.status{display:inline-flex;align-items:center;gap:6px;background:#f0eaf6;color:#6d538c;border:1px solid #e3d9ed;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+.chart-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.chart-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.chart-title strong{font-size:13px}
+.data-tag{font-size:10px;font-weight:800;color:#6c548a;background:#f1ebf6;border:1px solid #e2d8eb;padding:4px 7px;border-radius:7px;white-space:nowrap}
+.chart-note{font-size:11px;color:var(--muted);line-height:1.45;margin-top:5px}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#596b60;margin:6px 0 0}
+.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.controls{padding:14px}
+.controls h3{margin:0 0 12px;color:var(--forest);font-size:14px}
+.control-group{margin:0 0 15px}
+.control-group label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:12px;margin-bottom:7px}
+.control-group output{color:var(--forest);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--leaf-dark)}
+select{width:100%;border:1px solid var(--line);background:#fff;padding:9px;border-radius:9px;color:var(--ink)}
+.btn{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:white;color:var(--forest);font-weight:700;font-size:12px}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:white}
+.btn.soft{background:#edf4ec;border-color:#dce9dc}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap}
+.control-hint{font-size:11px;color:var(--muted);line-height:1.5;background:#f6f8f5;padding:9px;border-radius:9px;margin-top:12px}
+.taskbar{margin:0 16px 20px;padding:14px 17px}
+.task-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.task-top h3{margin:0;font-size:14px;color:var(--forest)}
+.stepcount{font-size:11px;color:var(--muted);font-weight:700}
+.task-content{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center}
+.task-text{font-size:13px;line-height:1.55}
+.task-text strong{color:var(--forest)}
+.task-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.answerbox{margin-top:10px;display:none}
+.answerbox.show{display:block}
+.answerbox textarea{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:9px}
+.feedback{font-size:12px;padding:9px 11px;border-radius:9px;margin-top:8px;display:none;line-height:1.5}
+.feedback.show{display:block;background:#eef5ed;color:#365c40;border:1px solid #d9e8d7}
+.feedback.warn{background:#fff6e8;color:#795b24;border-color:#f1e3c4}
+.data-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:9px}
+.data-table th,.data-table td{padding:7px 8px;border-bottom:1px solid #edf0eb;text-align:right}
+.data-table th:first-child,.data-table td:first-child{text-align:left}
+.data-table th{color:#63746a;background:#f7f9f6;font-weight:700}
+.table-toggle{margin-top:9px}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dual .chart-card{min-width:0}
+.step-pill{display:inline-flex;align-items:center;gap:6px;color:#567060;font-size:10px;font-weight:800;background:#f1f6f0;padding:5px 8px;border-radius:20px}
+.knowledge{display:none;background:#f0f6ef;border:1px solid #dce9d9;border-radius:10px;padding:11px;margin-top:10px;font-size:12px;line-height:1.55}
+.knowledge.show{display:block}
+.small-muted{font-size:10px;color:#849087}
+.hidden{display:none!important}
+footer{padding:0 22px 18px;color:#879289;font-size:10px;text-align:center}
+@media(max-width:1050px){
+ .app{grid-template-columns:175px minmax(300px,1fr)}
+ .controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+ .controls h3{grid-column:1/-1;margin-bottom:0}
+ .control-group{margin:0}
+ .control-hint{grid-column:1/-1}
+}
+@media(max-width:720px){
+ .topbar{padding:0 13px}.toplinks{display:none}
+ .pagehead{padding:13px;display:block}.progress-wrap{margin-top:12px}
+ .app{display:flex;flex-direction:column;padding:0 10px 10px}
+ .sidebar{order:0;display:flex;overflow:auto;gap:5px;padding:8px}
+ .side-title,.module-name,.sidebar-note{display:none}
+ .navitem{min-width:125px;margin:0;padding:8px}
+ .center{order:1;padding:12px}
+ .controls{order:2;display:block;padding:12px}
+ .control-group{margin-bottom:12px}
+ .taskbar{margin:0 10px 15px;padding:12px}
+ .task-content{grid-template-columns:1fr}
+ .task-actions{justify-content:flex-start}
+ .dual{grid-template-columns:1fr}
+ .screen-head{display:block}.screen-head .status{margin-top:8px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">♧</div><span>ECO-LAB</span><span style="font-size:10px;font-weight:500;opacity:.75">PHÒNG THÍ NGHIỆM SINH THÁI SỐ</span></div>
+  <div class="toplinks"><span>Trang chủ</span><span>Mô-đun</span><span>Hướng dẫn</span><span>Trợ giúp</span></div>
+</header>
+<section class="pagehead">
+  <div><h1>Mô-đun Ổ sinh thái</h1><p>Khám phá giới hạn sinh thái, mức độ sử dụng nguồn sống và sự phân hóa ổ sinh thái.</p></div>
+  <div class="progress-wrap"><div class="progress-label"><span>Tiến trình mô-đun</span><strong id="progressText">Mô-đun 1/4</strong></div><div class="progress"><span id="progressBar"></span></div></div>
+</section>
+
+<main class="app">
+  <aside class="panel sidebar">
+    <div class="side-title">NỘI DUNG KHÁM PHÁ</div>
+    <div class="module-name">Ổ SINH THÁI</div>
+    <div class="navitem active" data-screen="A01"><span class="num">01</span><span>A01 · Một nhân tố<small>Giới hạn theo một yếu tố</small></span></div>
+    <div class="navitem" data-screen="A03"><span class="num">03</span><span>A03 · Sử dụng nguồn sống<small>Đọc đường cong</small></span></div>
+    <div class="navitem" data-screen="A04"><span class="num">04</span><span>A04 · Chồng lấn<small>So sánh hai loài</small></span></div>
+    <div class="navitem" data-screen="A06"><span class="num">06</span><span>A06 · Hình 26.6<small>So sánh trước – sau</small></span></div>
+    <div class="sidebar-note">Học theo từng nhiệm vụ: thao tác → quan sát → nhận xét → hình thành kiến thức.</div>
+  </aside>
+
+  <section class="panel center">
+    <div class="screen-head">
+      <div><h2 id="screenTitle">A01 – Ổ sinh thái theo một nhân tố</h2><p id="screenSubtitle">Khám phá sự thay đổi mức độ phù hợp theo giá trị của một nhân tố sinh thái.</p></div>
+      <span class="status" id="screenStatus">● MÔ HÌNH MINH HỌA</span>
+    </div>
+    <div id="visual"></div>
+    <div id="tableArea"></div>
+  </section>
+
+  <aside class="panel controls">
+    <h3>Bảng điều khiển</h3>
+    <div id="controlsArea"></div>
+    <div class="control-hint" id="controlHint">Thực hiện đúng thao tác được hướng dẫn ở phần nhiệm vụ bên dưới. Quan sát biểu đồ trước khi đưa ra nhận xét.</div>
+  </aside>
+</main>
+
+<section class="panel taskbar">
+  <div class="task-top"><h3>HƯỚNG DẪN VÀ NHIỆM VỤ HỌC TẬP</h3><span class="stepcount" id="stepCount">Nhiệm vụ 1/3</span></div>
+  <div class="task-content">
+    <div class="task-text" id="taskText"><span class="step-pill">BƯỚC 1 · XÁC ĐỊNH</span><br><strong>Xác định nhân tố đang khảo sát.</strong> Đọc tên biểu đồ và hai trục trước khi thao tác.</div>
+    <div class="task-actions">
+      <button class="btn" id="prevStep">← Bước trước</button>
+      <button class="btn soft" id="showAnswer">Gợi ý</button>
+      <button class="btn" id="exportCSV">Xuất CSV</button>
+      <button class="btn primary" id="nextStep">Hoàn thành bước →</button>
+    </div>
+  </div>
+  <div class="answerbox" id="answerBox"><label id="answerLabel" for="studentAnswer" style="display:block;font-weight:700;font-size:12px;margin:0 0 6px;color:var(--forest)">Ghi nhận xét của em</label><textarea id="studentAnswer" placeholder="Ghi nhận xét của em tại đây..."></textarea><div class="small-muted">Em có thể ghi nhận câu trả lời ở từng bước; nội dung được giữ lại khi chuyển nhiệm vụ.</div></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="knowledge" id="knowledge"></div>
+</section>
+<footer>ECO-LAB Prototype 1A · Bản mẫu giao diện và tương tác phục vụ duyệt thiết kế · Dữ liệu giả định được ghi nhãn rõ ràng.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const screens = ["A01","A03","A04","A06"];
+let current = "A01", step = 0, savedTrials = [];
+const answerDrafts = {};
+try { savedTrials = JSON.parse(localStorage.getItem("ecolab_niche_trials") || "[]"); } catch(e) { savedTrials = []; }
+const colors = {blue:"#377eb8",orange:"#e69f24",purple:"#8064a2"};
+const tasks = {
+ A01:[
+  {tag:"BƯỚC 1 · XÁC ĐỊNH",title:"Xác định nhân tố đang khảo sát.",body:"Đọc tên biểu đồ và hai trục. Cho biết nhân tố sinh thái nào đang được thay đổi; trục còn lại biểu thị điều gì?",hint:"Trục hoành là nhiệt độ (°C); trục tung là mức độ phù hợp trong mô hình. Ở đây chỉ thay đổi nhiệt độ, các yếu tố khác không được khảo sát.",prompt:"Ghi ngắn gọn: nhân tố đang khảo sát là gì? Hai trục biểu thị đại lượng nào?",knowledge:"Ổ sinh thái theo một nhân tố được xem xét thông qua khoảng giá trị của nhân tố sinh thái đó mà trong đó sinh vật có thể tồn tại và phát triển. Đây là cách xem xét một chiều, chưa mô tả toàn bộ ổ sinh thái."},
+  {tag:"BƯỚC 2 · THAO TÁC",title:"Khảo sát các giá trị khác nhau.",body:"Lần lượt chọn một giá trị nhiệt độ thấp, một giá trị gần đỉnh đường cong và một giá trị cao. Quan sát vị trí điểm đánh dấu và mức độ phù hợp hiển thị.",hint:"Có thể thử 5°C, 20°C và 35°C. So sánh cả vị trí trên trục hoành lẫn giá trị trên trục tung.",prompt:"Ghi lại mức độ phù hợp ở ba giá trị nhiệt độ em đã thử. Em nhận thấy điều gì?",knowledge:"Mức độ phù hợp không tăng hoặc giảm đều theo một chiều; trong mô hình minh họa, mức độ phù hợp cao hơn ở vùng giữa đường cong và thấp hơn về hai phía."},
+  {tag:"BƯỚC 3 · QUAN SÁT",title:"Nhận diện vùng giá trị khác nhau.",body:"Dựa vào toàn bộ đường cong, xác định vùng có mức độ phù hợp tương đối cao và những vùng có mức độ phù hợp thấp. Không xem một điểm đơn lẻ là toàn bộ ổ sinh thái.",hint:"Quan sát hình dạng đường cong từ trái sang phải. Hãy mô tả theo vùng, không chỉ nêu một nhiệt độ.",prompt:"Theo đường cong giả định, vùng nhiệt độ nào có mức độ phù hợp cao hơn? Vùng nào thấp hơn?",knowledge:"Đường cong biểu diễn mối quan hệ giữa một nhân tố sinh thái và mức độ phù hợp. Khoảng giá trị có thể tồn tại, phát triển của sinh vật là nội dung cần xem xét khi mô tả ổ sinh thái theo nhân tố đó."},
+  {tag:"BƯỚC 4 · KẾT LUẬN",title:"Tự hình thành nhận xét.",body:"Từ thao tác và quan sát, hãy giải thích vì sao không thể nói nhiệt độ càng tăng thì mức độ phù hợp càng tăng.",hint:"Liên hệ kết quả ở nhiệt độ thấp, gần đỉnh và cao. Nhớ rằng đây là đường cong giả định, không phải số liệu của một loài cụ thể.",prompt:"Viết kết luận của em về ổ sinh thái theo một nhân tố.",knowledge:"Ổ sinh thái theo một nhân tố là khoảng giá trị của nhân tố sinh thái mà trong khoảng đó sinh vật có thể tồn tại và phát triển. Mỗi nhân tố có thể tác động khác nhau đến sinh vật; mô tả theo một nhân tố chỉ phản ánh một chiều của ổ sinh thái tổng thể. Đường cong trong mô phỏng là dữ liệu giả định để luyện tập, không phải giới hạn sinh thái thực nghiệm của loài cụ thể."}
+ ],
+ A03:[
+  {tag:"BƯỚC 1 · ĐỌC BIỂU ĐỒ",title:"Xác định cách biểu diễn dữ liệu.",body:"Quan sát tên biểu đồ, trục hoành, trục tung và các nhóm A–F. Cho biết biểu đồ đang mô tả điều gì.",hint:"A–F là các nhóm nguồn sống quy ước; trục tung thể hiện mức độ sử dụng trong bộ dữ liệu giả định.",prompt:"Ghi rõ trục hoành, trục tung và ý nghĩa của mỗi điểm trên đường cong.",knowledge:"Đường cong sử dụng nguồn sống mô tả mức độ một loài sử dụng các nhóm nguồn sống khác nhau trong phạm vi dữ liệu được khảo sát."},
+  {tag:"BƯỚC 2 · THAO TÁC",title:"Khảo sát từng nhóm nguồn sống.",body:"Chọn lần lượt các nhóm A–F trong bảng điều khiển. Đối chiếu giá trị được chọn với đường biểu diễn và bảng dữ liệu.",hint:"Đọc giá trị tại từng nhóm; không suy luận chỉ từ vị trí trái/phải của điểm.",prompt:"Nhóm nào có mức sử dụng cao nhất? Nhóm nào thấp nhất? Ghi giá trị tương ứng.",knowledge:"Mức độ sử dụng có thể khác nhau giữa các nhóm nguồn sống; cần đọc đúng giá trị và đơn vị trước khi diễn giải."},
+  {tag:"BƯỚC 3 · QUAN SÁT",title:"Mô tả xu hướng sử dụng.",body:"Quan sát toàn bộ đường cong, không chỉ điểm cao nhất. Mô tả nhóm nguồn sống được sử dụng nhiều và ít hơn.",hint:"Có thể mô tả theo thứ tự tăng/giảm giữa các nhóm và chỉ ra vùng có giá trị nổi bật.",prompt:"Viết 1–2 câu mô tả xu hướng sử dụng các nhóm nguồn sống của loài trong dữ liệu.",knowledge:"Sự phân bố mức độ sử dụng giữa các nhóm nguồn sống cung cấp thông tin về một khía cạnh ổ sinh thái của loài."},
+  {tag:"BƯỚC 4 · KẾT LUẬN",title:"Rút ra nhận xét từ dữ liệu.",body:"Dựa trên biểu đồ và bảng, hãy nêu nhóm nguồn sống được sử dụng nhiều nhất và ý nghĩa của sự khác nhau giữa các nhóm.",hint:"Kết luận cần dựa vào dữ liệu đang hiển thị; không gán tên sinh vật hay ý nghĩa sinh học cụ thể cho A–F.",prompt:"Viết nhận xét tổng hợp về cách loài sử dụng nguồn sống trong bộ dữ liệu này.",knowledge:"Cách thức và mức độ sử dụng các nguồn sống là một thành phần có thể dùng để mô tả ổ sinh thái. Các nhóm A–F và số liệu trong mô phỏng chỉ là dữ liệu giả định, không đại diện cho loài hoặc hệ sinh thái cụ thể."}
+ ],
+ A04:[
+  {tag:"BƯỚC 1 · ĐỌC BIỂU ĐỒ",title:"Nhận diện hai loài và nhóm nguồn sống.",body:"Xác định đường biểu diễn của từng loài, các nhóm A–F và đại lượng được thể hiện trên trục tung.",hint:"Đường xanh là Loài I; đường cam nét đứt là Loài II. A–F là nhóm nguồn sống quy ước.",prompt:"Ghi chú: đường nào biểu thị loài nào và biểu đồ đang so sánh điều gì?",knowledge:"Có thể so sánh ổ sinh thái của các loài thông qua những nguồn sống hoặc điều kiện sinh thái mà chúng cùng sử dụng."},
+  {tag:"BƯỚC 2 · THAO TÁC",title:"Đối chiếu từng nhóm nguồn sống.",body:"Bật/tắt từng đường biểu diễn. Chọn lần lượt một nhóm nguồn sống ở bảng điều khiển và so sánh giá trị của hai loài tại nhóm đó.",hint:"Tập trung vào những nhóm mà cả hai loài đều có giá trị sử dụng lớn hơn 0; sau đó so sánh mức độ sử dụng.",prompt:"Nêu ít nhất hai nhóm nguồn sống được cả hai loài sử dụng và so sánh mức độ sử dụng ở đó.",knowledge:"Các nhóm nguồn sống cùng được sử dụng thể hiện phần giao nhau trong phạm vi sử dụng nguồn sống của hai loài ở ví dụ này."},
+  {tag:"BƯỚC 3 · QUAN SÁT",title:"Xác định phần chồng lấn.",body:"Quan sát hai đường cùng lúc. Nhận xét những nhóm nguồn sống có sử dụng chung và mức độ sử dụng của hai loài có giống nhau hoàn toàn hay không.",hint:"Phân biệt “cùng sử dụng một nhóm” với “sử dụng nhóm đó ở mức độ bằng nhau”. Hai ý này không đồng nghĩa.",prompt:"Mô tả phần sử dụng nguồn sống chung của hai loài trong biểu đồ.",knowledge:"Chồng lấn ổ sinh thái thể hiện phần nguồn sống hoặc điều kiện sinh thái được các loài cùng sử dụng; mức độ chồng lấn có thể khác nhau."},
+  {tag:"BƯỚC 4 · KẾT LUẬN",title:"Phân biệt chồng lấn và cạnh tranh.",body:"Chỉ dựa vào biểu đồ này, đã đủ kết luận hai loài cạnh tranh với nhau chưa? Hãy giải thích điều kiện cần xem xét thêm.",hint:"Cần xét nguồn sống có giới hạn hay không và việc một loài sử dụng có làm giảm khả năng tiếp cận nguồn sống của loài kia hay không.",prompt:"Viết kết luận: biểu đồ chứng minh được điều gì và chưa đủ căn cứ để kết luận điều gì?",knowledge:"Chồng lấn ổ sinh thái không tự động chứng minh có cạnh tranh. Muốn kết luận cạnh tranh cần có căn cứ cho thấy các loài sử dụng nguồn sống chung có giới hạn và việc sử dụng của loài này gây ảnh hưởng bất lợi đến loài kia. Dữ liệu A–F trong mô phỏng là giả định."}
+ ],
+ A06:[
+  {tag:"BƯỚC 1 · ĐỌC BIỂU ĐỒ",title:"Đọc trục và nhận diện đường biểu diễn.",body:"Quan sát hai biểu đồ đặt cạnh nhau. Xác định trục hoành, trục tung, đường của Loài I và Loài II.",hint:"Hai biểu đồ sử dụng cùng nhóm kích thước thức ăn và cùng thang đo. Đường xanh là Loài I; đường cam nét đứt là Loài II.",prompt:"Ghi lại ý nghĩa trục hoành, trục tung và cách nhận diện hai loài.",knowledge:"Hai biểu đồ được đặt cạnh nhau với cùng thang đo để người học so sánh trực tiếp mức độ sử dụng các nhóm kích thước thức ăn."},
+  {tag:"BƯỚC 2 · PHÂN TÍCH TRƯỚC",title:"Phân tích trạng thái trước thay đổi.",body:"Chỉ quan sát biểu đồ bên trái. So sánh hình dạng và các giá trị của hai đường biểu diễn trước khi Loài II thay đổi.",hint:"Đối chiếu các nhóm Rất nhỏ, Nhỏ, Trung bình, Lớn và Rất lớn. Có thể đọc thêm bảng số liệu phía dưới.",prompt:"Trước thay đổi, hai loài có xu hướng sử dụng các nhóm kích thước thức ăn như thế nào?",knowledge:"Ở trạng thái trước thay đổi, hai đường biểu diễn có phân bố khá tương đồng trong bộ dữ liệu giả định, thể hiện mức độ chồng lấn tương đối lớn."},
+  {tag:"BƯỚC 3 · SO SÁNH SAU",title:"Đối chiếu trạng thái sau thay đổi.",body:"Quan sát biểu đồ bên phải. Xác định đường nào giữ nguyên và đường nào thay đổi; chỉ ra nhóm kích thước thức ăn có mức sử dụng thay đổi rõ.",hint:"Đường Loài I được giữ nguyên ở cả hai biểu đồ. So sánh đường Loài II trước và sau tại từng nhóm thức ăn.",prompt:"Loài II thay đổi mức độ sử dụng ở những nhóm kích thước thức ăn nào? Xu hướng thay đổi ra sao?",knowledge:"Trong dữ liệu giả định, mức sử dụng của Loài II chuyển dịch về các nhóm thức ăn nhỏ hơn, trong khi đường Loài I không đổi."},
+  {tag:"BƯỚC 4 · GHI NHẬN",title:"So sánh mức độ chồng lấn.",body:"Đối chiếu hai trạng thái và nhận xét mức độ trùng nhau giữa đường Loài I và Loài II trước – sau thay đổi.",hint:"Không chỉ nhìn một điểm; hãy so sánh tổng thể phân bố của hai đường trên cùng các nhóm kích thước thức ăn.",prompt:"Viết nhận xét so sánh mức độ chồng lấn trước và sau thay đổi, nêu bằng chứng từ biểu đồ.",knowledge:"Sau thay đổi, phần phân bố sử dụng nguồn thức ăn của hai loài ít trùng nhau hơn trong bộ dữ liệu minh họa."},
+  {tag:"BƯỚC 5 · KẾT LUẬN",title:"Giải thích ý nghĩa sinh thái.",body:"Từ sự thay đổi trong cách sử dụng nguồn thức ăn, hãy giải thích phân hóa ổ sinh thái có thể ảnh hưởng thế nào đến cạnh tranh giữa các loài.",hint:"Dùng cách diễn đạt thận trọng: “có thể góp phần làm giảm cạnh tranh”. Không khẳng định giảm chồng lấn luôn bảo đảm hai loài cùng tồn tại.",prompt:"Viết kết luận của em về mối liên hệ giữa cạnh tranh và phân hóa ổ sinh thái.",knowledge:"Khi các loài phân hóa cách sử dụng nguồn sống, mức độ chồng lấn ổ sinh thái có thể giảm, từ đó góp phần giảm cạnh tranh và tạo điều kiện cho các loài cùng tồn tại. Đây là minh họa cho mối liên hệ giữa cạnh tranh và phân hóa ổ sinh thái. Các số liệu trong bản mẫu là giả định để luyện đọc biểu đồ, không phải số liệu thực nghiệm trích từ hình 26.6 SGK."}
+ ]
+};
+const meta = {
+ A01:["A01 – Ổ sinh thái theo một nhân tố","Khám phá sự thay đổi mức độ phù hợp theo giá trị của một nhân tố sinh thái."],
+ A03:["A03 – Đường cong sử dụng nguồn sống","Phân tích mức độ sử dụng các nhóm nguồn sống của một loài."],
+ A04:["A04 – Chồng lấn ổ sinh thái","So sánh hai loài và phân biệt chồng lấn với cạnh tranh."],
+ A06:["A06 – Phân tích hình 26.6 SGK","So sánh mức độ sử dụng kích thước thức ăn trước và sau thay đổi."]
+};
+function tag(text="DỮ LIỆU GIẢ ĐỊNH"){return `<span class="data-tag">${text}</span>`}
+function svgLine(data, labels, opts={}){
+ const W=500,H=245,L=48,R=16,T=18,B=42, pw=W-L-R,ph=H-T-B;
+ const max=opts.max||100, min=0;
+ const x=i=>L+i*pw/(labels.length-1), y=v=>T+(max-v)*(ph/(max-min));
+ let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.aria||"Biểu đồ dữ liệu"}">`;
+ [0,20,40,60,80,100].forEach(v=>{s+=`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#e9eee8"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#718077">${v}</text>`});
+ s+=`<path d="M${L} ${T} V${H-B} H${W-R}" fill="none" stroke="#87968c" stroke-width="1.2"/>`;
+ labels.forEach((lab,i)=>{s+=`<text x="${x(i)}" y="${H-17}" text-anchor="middle" font-size="${labels.length>5?9:10}" fill="#64756a">${lab}</text>`});
+ data.forEach((series,si)=>{
+  const pts=series.values.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+  s+=`<polyline points="${pts}" fill="none" stroke="${series.color}" stroke-width="3" ${series.dash?'stroke-dasharray="7 4"':''}/>`;
+  series.values.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${series.color}" stroke="white" stroke-width="1.5"><title>${series.name}: ${labels[i]} = ${v}</title></circle>`});
+ });
+ s+=`<text x="12" y="${T+ph/2}" transform="rotate(-90 12 ${T+ph/2})" text-anchor="middle" font-size="10" fill="#64756a">${opts.yLabel||"Mức độ sử dụng"}</text>`;
+ s+=`<text x="${L+pw/2}" y="${H-2}" text-anchor="middle" font-size="10" fill="#64756a">${opts.xLabel||"Nhóm nguồn sống"}</text></svg>`;
+ return s;
+}
+function makeTable(headers,rows){
+ return `<table class="data-table"><thead><tr>${headers.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function renderA01(){
+ const t=+($("temp")?.value||25);
+ const vals=Array.from({length:11},(_,i)=>Math.max(0,100-Math.pow((i*4-20)/2,2)));
+ const score=Math.max(0,100-Math.pow((t-20)/2,2));
+ const curve=vals.map((v,i)=>({x:i*10,y:v}));
+ const W=500,H=245,L=48,R=16,T=18,B=42,pw=W-L-R,ph=H-T-B;
+ const x=i=>L+i*pw/10,y=v=>T+(100-v)*ph/100;
+ let s=`<div class="chart-card"><div class="chart-title"><strong>Mức độ phù hợp theo nhiệt độ</strong>${tag("DỮ LIỆU GIẢ ĐỊNH")}</div><svg class="chart" viewBox="0 0 ${W} ${H}">`;
+ [0,20,40,60,80,100].forEach(v=>s+=`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#e9eee8"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#718077">${v}</text>`);
+ s+=`<path d="M${L} ${T} V${H-B} H${W-R}" stroke="#87968c" fill="none"/>`;
+ for(let i=0;i<=10;i++)s+=`<text x="${x(i)}" y="${H-17}" text-anchor="middle" font-size="10" fill="#64756a">${i*4}</text>`;
+ s+=`<polyline points="${curve.map((p,i)=>`${x(i)},${y(p.y)}`).join(" ")}" fill="none" stroke="${colors.blue}" stroke-width="3"/>`;
+ const markerX=L+(t/40)*pw;
+ s+=`<line x1="${markerX}" y1="${T}" x2="${markerX}" y2="${H-B}" stroke="${colors.orange}" stroke-dasharray="4 4"/>`;
+ s+=`<circle cx="${markerX}" cy="${y(score)}" r="7" fill="${colors.orange}" stroke="white" stroke-width="2"/>`;
+ s+=`<text x="12" y="${T+ph/2}" transform="rotate(-90 12 ${T+ph/2})" text-anchor="middle" font-size="10" fill="#64756a">Mức độ phù hợp</text><text x="${L+pw/2}" y="${H-2}" text-anchor="middle" font-size="10" fill="#64756a">Nhiệt độ (°C)</text></svg><div class="chart-note">Đường cong mô phỏng được tạo để học sinh luyện đọc mối quan hệ giữa một nhân tố và mức độ phù hợp; không đại diện cho loài cụ thể.</div></div>`;
+ $("visual").innerHTML=s;
+ $("tableArea").innerHTML=`<div class="chart-card" style="margin-top:10px"><div class="chart-title"><strong>Giá trị đang khảo sát</strong><span class="small-muted">Cập nhật theo thanh trượt</span></div><div style="display:flex;gap:12px;flex-wrap:wrap"><div><span class="small-muted">Nhiệt độ</span><div style="font-size:22px;font-weight:800;color:var(--forest)">${t} °C</div></div><div><span class="small-muted">Mức độ phù hợp trong mô hình</span><div style="font-size:22px;font-weight:800;color:var(--forest)">${score.toFixed(0)}/100</div></div></div></div>`;
+ $("controlsArea").innerHTML=`<div class="control-group"><label for="temp">Nhiệt độ <output id="tempOut">${t} °C</output></label><input id="temp" type="range" min="0" max="40" step="1" value="${t}"></div><div class="control-group"><label>Giá trị tham chiếu</label><select disabled><option>Mô hình một nhân tố – nhiệt độ</option></select></div><div class="control-group"><label>Thao tác</label><div class="btn-row"><button class="btn soft" onclick="resetA01()">Đặt lại</button><button class="btn" onclick="saveTrial()">Lưu lần thử</button></div></div>`;
+ $("temp").addEventListener("input",e=>{const v=e.target.value; $("tempOut").textContent=v+" °C";renderA01()});
+}
+function renderA03(){
+ const labels=["A","B","C","D","E","F"], vals=[12,35,82,64,28,8];
+ const selected=+$("selectedGroup")?.value||2;
+ $("visual").innerHTML=`<div class="chart-card"><div class="chart-title"><strong>Mức độ sử dụng các nhóm nguồn sống</strong>${tag("DỮ LIỆU GIẢ ĐỊNH")}</div>${svgLine([{name:"Loài I",values:vals,color:colors.blue}],labels,{xLabel:"Nhóm nguồn sống",yLabel:"Mức độ sử dụng"})}<div class="chart-legend"><span><i class="legend-dot" style="background:${colors.blue}"></i>Loài I</span></div><div class="chart-note">Các nhóm A–F là ký hiệu quy ước; giá trị được tạo để luyện tập đọc và so sánh biểu đồ.</div></div>`;
+ $("tableArea").innerHTML=`<div class="chart-card" style="margin-top:10px"><div class="chart-title"><strong>Bảng dữ liệu</strong><span class="small-muted">Đơn vị mô phỏng</span></div>${makeTable(["Nhóm nguồn sống","A","B","C","D","E","F"],[["Mức độ sử dụng",...vals]])}<div style="margin-top:8px;font-size:12px;color:var(--forest)">Đang chọn nhóm ${labels[selected]}: <strong>${vals[selected]} đơn vị</strong></div></div>`;
+ $("controlsArea").innerHTML=`<div class="control-group"><label for="selectedGroup">Chọn nhóm nguồn sống</label><select id="selectedGroup">${labels.map((l,i)=>`<option value="${i}" ${i===selected?"selected":""}>Nhóm ${l}</option>`).join("")}</select></div><div class="control-group"><label>Nhóm sử dụng cao nhất</label><div style="font-size:20px;color:var(--forest);font-weight:800">C · 82</div></div><div class="control-group"><label>Thao tác</label><div class="btn-row"><button class="btn soft" onclick="resetA03()">Đặt lại</button><button class="btn" onclick="saveTrial()">Lưu lần thử</button></div></div>`;
+ $("selectedGroup").addEventListener("change",renderA03);
+}
+function renderA04(){
+ const labels=["A","B","C","D","E","F"], one=[10,35,80,60,25,5],two=[5,30,70,45,40,10];
+ const s1=$("showOne")?.checked??true,s2=$("showTwo")?.checked??true;
+ const selected=+$("selectedGroupA04")?.value||2;
+ const series=[];if(s1)series.push({name:"Loài I",values:one,color:colors.blue});if(s2)series.push({name:"Loài II",values:two,color:colors.orange,dash:true});
+ $("visual").innerHTML=`<div class="chart-card"><div class="chart-title"><strong>So sánh mức độ sử dụng nguồn sống</strong>${tag("DỮ LIỆU GIẢ ĐỊNH")}</div>${svgLine(series,labels,{xLabel:"Nhóm nguồn sống",yLabel:"Mức độ sử dụng"})}<div class="chart-legend"><span><i class="legend-dot" style="background:${colors.blue}"></i>Loài I</span><span><i class="legend-dot" style="background:${colors.orange}"></i>Loài II</span></div><div class="chart-note">Các nhóm A–F được sử dụng chung trong ví dụ. Việc cùng sử dụng chưa đủ để kết luận có cạnh tranh.</div></div>`;
+ const shared=labels.filter((l,i)=>one[i]>0&&two[i]>0);
+ $("tableArea").innerHTML=`<div class="chart-card" style="margin-top:10px"><div class="chart-title"><strong>Bảng đối chiếu hai loài</strong><span class="small-muted">Đơn vị mô phỏng</span></div>${makeTable(["Nhóm","A","B","C","D","E","F"],[["Loài I",...one],["Loài II",...two]])}<div class="chart-note">Nhóm đang chọn: <strong>${labels[selected]}</strong> · Loài I: <strong>${one[selected]}</strong> · Loài II: <strong>${two[selected]}</strong>. Các nhóm cùng được sử dụng: ${shared.join(", ")}.</div></div>`;
+ $("controlsArea").innerHTML=`<div class="control-group"><label>Hiển thị đường biểu diễn</label><label style="font-weight:500"><input type="checkbox" id="showOne" ${s1?"checked":""}> Loài I</label><label style="font-weight:500"><input type="checkbox" id="showTwo" ${s2?"checked":""}> Loài II</label></div><div class="control-group"><label for="selectedGroupA04">Chọn nhóm nguồn sống để đối chiếu</label><select id="selectedGroupA04">${labels.map((l,i)=>`<option value="${i}" ${i===selected?"selected":""}>Nhóm ${l}</option>`).join("")}</select></div><div class="control-group"><label>Thao tác</label><div class="btn-row"><button class="btn soft" onclick="resetA04()">Đặt lại</button><button class="btn" onclick="saveTrial()">Lưu lần thử</button></div></div>`;
+ $("showOne").addEventListener("change",renderA04);$("showTwo").addEventListener("change",renderA04);$("selectedGroupA04").addEventListener("change",renderA04);
+}
+function renderA06(){
+ const labels=["Rất nhỏ","Nhỏ","Trung bình","Lớn","Rất lớn"];
+ const I=[10,25,45,15,5], before=[12,24,42,18,4], after=[35,30,20,10,5];
+ const card=(title,ii,ii2,caption)=>`<div class="chart-card"><div class="chart-title"><strong>${title}</strong>${tag("DỮ LIỆU GIẢ ĐỊNH")}</div>${svgLine([{name:"Loài I",values:ii,color:colors.blue},{name:"Loài II",values:ii2,color:colors.orange,dash:true}],labels,{xLabel:"Kích thước thức ăn",yLabel:"Mức độ sử dụng"})}<div class="chart-legend"><span><i class="legend-dot" style="background:${colors.blue}"></i>Loài I</span><span><i class="legend-dot" style="background:${colors.orange}"></i>Loài II</span></div><div class="chart-note">${caption}</div></div>`;
+ $("visual").innerHTML=`<div class="dual">${card("TRƯỚC KHI THAY ĐỔI",I,before,"Hai đường biểu diễn có dạng gần nhau trong bộ dữ liệu minh họa.")}${card("SAU KHI THAY ĐỔI",I,after,"Đường Loài I giữ nguyên; mức sử dụng của Loài II thay đổi.")}</div>`;
+ $("tableArea").innerHTML=`<div class="chart-card" style="margin-top:10px"><div class="chart-title"><strong>Bảng dữ liệu đối chiếu</strong>${tag("DỮ LIỆU GIẢ ĐỊNH")}</div>${makeTable(["Kích thước thức ăn","Loài I","Loài II trước","Loài II sau"],labels.map((l,i)=>[l,I[i],before[i],after[i]]))}<div class="chart-note">Các giá trị là dữ liệu giả định phục vụ thao tác học tập, không phải số liệu thực nghiệm được trích từ hình 26.6 SGK.</div></div>`;
+ $("controlsArea").innerHTML=`<div class="control-group"><label>Đường biểu diễn cần làm nổi bật</label><select id="focusSpecies"><option value="all">Cả hai loài</option><option value="one">Loài I</option><option value="two">Loài II</option></select></div><div class="control-group"><label>Trạng thái so sánh</label><div class="small-muted">Hai trạng thái luôn hiển thị cạnh nhau để đối chiếu trực tiếp.</div></div><div class="control-group"><label>Thao tác</label><div class="btn-row"><button class="btn soft" onclick="renderA06()">Đặt lại</button><button class="btn" onclick="saveTrial()">Lưu lần thử</button></div></div>`;
+ $("focusSpecies").addEventListener("change",e=>{
+   const v=e.target.value;
+   $("controlHint").textContent=v==="one"?"Khi đọc biểu đồ, theo dõi đường xanh – Loài I ở cả hai trạng thái.":v==="two"?"Tập trung so sánh đường cam – Loài II giữa trước và sau thay đổi.":"Quan sát đồng thời hai loài ở cả hai trạng thái; không ẩn dữ liệu khi so sánh.";
+ });
+}
+function render(){
+ const [title,sub]=meta[current];$("screenTitle").textContent=title;$("screenSubtitle").textContent=sub;
+ $("screenStatus").textContent=current==="A06"?"● DỮ LIỆU GIẢ ĐỊNH":"● MÔ HÌNH MINH HỌA";
+ document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.screen===current));
+ $("progressText").textContent=`Mô-đun ${screens.indexOf(current)+1}/4`;$("progressBar").style.width=((screens.indexOf(current)+1)/4*100)+"%";
+ if(current==="A01")renderA01();if(current==="A03")renderA03();if(current==="A04")renderA04();if(current==="A06")renderA06();
+ step=0;renderTask();
+}
+function renderTask(){
+ const arr=tasks[current],t=arr[step];
+ $("stepCount").textContent=`Nhiệm vụ ${step+1}/${arr.length}`;
+ $("taskText").innerHTML=`<span class="step-pill">${t.tag}</span><br><strong>${t.title}</strong> ${t.body}`;
+ $("prevStep").disabled=step===0;
+ $("nextStep").textContent=step===arr.length-1?"Hoàn thành mô-đun ✓":"Hoàn thành bước →";
+ $("nextStep").disabled=false;
+ const capture=!!t.prompt;
+ $("answerBox").classList.toggle("show",capture);
+ if(capture){
+   $("studentAnswer").placeholder=t.prompt;
+   $("answerLabel").textContent=t.prompt;
+ }
+ const answerKey=current+":"+step;
+ $("studentAnswer").value=answerDrafts[answerKey]||"";
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("knowledge").classList.remove("show");$("knowledge").textContent="";
+}
+function nextStep(){
+ const arr=tasks[current];
+ answerDrafts[current+":"+step]=$("studentAnswer").value;
+ if(step<arr.length-1){step++;renderTask();$("feedback").className="feedback show";$("feedback").textContent="Đã chuyển sang bước tiếp theo. Hãy tiếp tục quan sát và thực hiện yêu cầu.";}
+ else{$("knowledge").textContent="KIẾN THỨC HÌNH THÀNH: "+arr[step].knowledge;$("knowledge").classList.add("show");$("feedback").className="feedback show";$("feedback").textContent="Em đã hoàn thành chuỗi nhiệm vụ. Hãy đối chiếu kết luận của mình với phần kiến thức hình thành bên dưới.";$("nextStep").disabled=true; }
+}
+function prevStep(){if(step>0){answerDrafts[current+":"+step]=$("studentAnswer").value;step--;renderTask();}}
+function showHint(){const t=tasks[current][step];$("feedback").className="feedback show warn";$("feedback").textContent="Gợi ý: "+t.hint;}
+function saveTrial(){
+ answerDrafts[current+":"+step]=$("studentAnswer").value;
+ const answers=Object.entries(answerDrafts).filter(([k])=>k.startsWith(current+":" )).map(([k,v])=>({step:Number(k.split(":")[1])+1,answer:v}));
+ const trial={id:"TRY-"+Date.now(),screen:current,step:step+1,answer:$("studentAnswer").value||"",answers,savedAt:new Date().toLocaleString("vi-VN"),note:"Lần thử được lưu trong phiên trình duyệt."};
+ savedTrials.push(trial);try{localStorage.setItem("ecolab_niche_trials",JSON.stringify(savedTrials));}catch(e){}
+ $("feedback").className="feedback show";$("feedback").textContent="Đã lưu lần thử trên trình duyệt này. Có thể xuất nhật ký dưới dạng CSV.";
+}
+function exportCSV(){
+ const rows=[["Ma lan thu","Man hinh","Buoc","Nhan xet","Thoi diem"]];
+ savedTrials.forEach(t=>{
+   if(Array.isArray(t.answers)&&t.answers.length){t.answers.forEach(a=>rows.push([t.id,t.screen,a.step,a.answer,t.savedAt]));}
+   else rows.push([t.id,t.screen,t.step,t.answer,t.savedAt]);
+ });
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="ecolab_nhat_ky_thu.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function resetA01(){if($("temp"))$("temp").value=25;renderA01();}
+function resetA03(){renderA03();if($("selectedGroup"))$("selectedGroup").value="2";renderA03();}
+function resetA04(){renderA04();if($("showOne"))$("showOne").checked=true;if($("showTwo"))$("showTwo").checked=true;if($("selectedGroupA04"))$("selectedGroupA04").value="2";renderA04();}
+document.querySelectorAll(".navitem").forEach(n=>n.addEventListener("click",()=>{current=n.dataset.screen;render()}));
+$("nextStep").addEventListener("click",nextStep);$("prevStep").addEventListener("click",prevStep);$("showAnswer").addEventListener("click",showHint);
+$("showAnswer").title="Hiển thị gợi ý cho nhiệm vụ hiện tại";
+$("exportCSV").addEventListener("click",exportCSV);
+render();
+</script>
+</body>
+</html>
