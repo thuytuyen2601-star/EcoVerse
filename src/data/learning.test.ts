@@ -1,29 +1,71 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { learningSteps } from './learning.ts';
+import { learningScripts } from './learning.ts';
 import { modules } from './modules.ts';
 
-test('Module A has all seven learning units and each has a guided sequence', () => {
+const UNITS = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'];
+
+test('Module A có đủ bảy bài và mỗi bài có tiến trình 8 bước', () => {
   const moduleA = modules.find((item) => item.id === 'A');
   assert.ok(moduleA);
-  assert.deepEqual(moduleA.units.map((unit) => unit.id), ['A01','A02','A03','A04','A05','A06','A07']);
-  for (const unit of moduleA.units) {
-    const steps = learningSteps[unit.id];
-    assert.ok(steps && steps.length >= 3, `${unit.id} needs at least three learning steps`);
-    for (const step of steps) {
-      assert.ok(step.prompt.trim().length > 0);
-      assert.ok(step.hint.trim().length > 0);
-      assert.ok(step.knowledge.trim().length > 0);
+  assert.deepEqual(
+    moduleA.units.map((unit) => unit.id),
+    UNITS,
+  );
+
+  for (const unitId of UNITS) {
+    const script = learningScripts[unitId];
+    assert.ok(script, `${unitId} cần có kịch bản học tập`);
+    assert.equal(script.unitId, unitId);
+
+    // Nhiệm vụ → Thao tác → Quan sát → Ghi nhận → Phân tích → Rút ra nhận xét
+    // → Hình thành kiến thức → Vận dụng
+    for (const [field, value] of [
+      ['mission', script.mission],
+      ['action', script.action],
+      ['record', script.record],
+      ['conclude', script.conclude],
+      ['knowledge', script.knowledge],
+      ['apply', script.apply],
+    ] as const) {
+      assert.ok(value.trim().length > 30, `${unitId}.${field} phải là hướng dẫn cụ thể`);
     }
+
+    assert.ok(script.observe.length >= 2, `${unitId} cần câu hỏi quan sát`);
+    assert.ok(script.analyze.length >= 2, `${unitId} cần câu hỏi phân tích`);
+    for (const question of [...script.observe, ...script.analyze]) {
+      assert.ok(question.trim().endsWith('?'), `${unitId}: câu hỏi dẫn dắt phải là câu hỏi`);
+    }
+
+    assert.equal(script.hints.length, 3, `${unitId} cần gợi ý theo ba mức độ`);
+    assert.ok(script.minInteractions >= 3, `${unitId} phải yêu cầu thao tác trước khi ghi nhận`);
+    assert.ok(script.textbook.trim().length > 0, `${unitId} cần nguồn sách giáo khoa`);
   }
 });
 
-test('Modules B, C and D remain visible as planned/in-progress learning areas', () => {
-  assert.deepEqual(modules.map((item) => item.id), ['A','B','C','D']);
-  for (const id of ['B','C','D']) {
+test('Kịch bản A06 dùng đúng dữ liệu kiểm tra SGK và không kết luận tiến hoá', () => {
+  const script = learningScripts.A06;
+  const text = [script.mission, script.action, script.record, script.knowledge, ...script.analyze].join(' ');
+  assert.match(text, /10|25|45/, 'kịch bản A06 phải nhắc tới dữ liệu kiểm tra');
+  assert.doesNotMatch(
+    script.knowledge,
+    /đã tiến hoá xong|chứng minh tiến hoá/,
+    'không được đồng nhất thay đổi cách dùng nguồn sống với tiến hoá',
+  );
+});
+
+test('Module B, C và D vẫn hiển thị công khai với trạng thái riêng', () => {
+  assert.deepEqual(
+    modules.map((item) => item.id),
+    ['A', 'B', 'C', 'D'],
+  );
+  for (const id of ['B', 'C', 'D']) {
     const module = modules.find((item) => item.id === id);
     assert.ok(module);
     assert.ok(module.units.length > 0);
-    assert.ok(module.status !== 'available' || module.units.some((unit) => unit.status === 'available'));
+    assert.ok(module.status !== 'available', `${id} phải được đánh dấu đang phát triển/dự kiến`);
+    for (const unit of module.units) {
+      assert.notEqual(unit.status, 'available', `${unit.id} chưa được mở để tránh nội dung giả`);
+    }
   }
 });
