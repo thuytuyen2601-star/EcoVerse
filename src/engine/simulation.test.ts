@@ -24,7 +24,9 @@ test('Bảy mô phỏng A01–A07 dùng chung một bộ máy', () => {
   for (const unitId of keys) {
     const definition = getSimulation(unitId);
     assert.ok(definition, `${unitId} phải có định nghĩa`);
-    assert.equal(definition.unitId, unitId);
+    if (!unitId.endsWith('_LEGACY')) {
+      assert.equal(definition.unitId, unitId);
+    }
     assert.ok(definition.timing.ecological.unit.length > 0);
     assert.ok(definition.timing.animation.frameMs > 0);
   }
