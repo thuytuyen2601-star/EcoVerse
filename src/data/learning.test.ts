@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { learningScripts } from './learning.ts';
 import { modules } from './modules.ts';
 
-const UNITS = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'];
+const UNITS = ['A01', 'A02', 'A03'];
 
-test('Module A có đủ bảy bài và mỗi bài có tiến trình 8 bước', () => {
+test('Module A chỉ còn ba bài và mỗi bài có tiến trình 8 bước', () => {
   const moduleA = modules.find((item) => item.id === 'A');
   assert.ok(moduleA);
   assert.deepEqual(
     moduleA.units.map((unit) => unit.id),
     UNITS,
+    'Module A chỉ được hiển thị A01–A03; A04–A07 cũ đã được gộp',
   );
 
   for (const unitId of UNITS) {
@@ -18,8 +19,6 @@ test('Module A có đủ bảy bài và mỗi bài có tiến trình 8 bước',
     assert.ok(script, `${unitId} cần có kịch bản học tập`);
     assert.equal(script.unitId, unitId);
 
-    // Nhiệm vụ → Thao tác → Quan sát → Ghi nhận → Phân tích → Rút ra nhận xét
-    // → Hình thành kiến thức → Vận dụng
     for (const [field, value] of [
       ['mission', script.mission],
       ['action', script.action],
@@ -43,15 +42,81 @@ test('Module A có đủ bảy bài và mỗi bài có tiến trình 8 bước',
   }
 });
 
-test('Kịch bản A06 dùng đúng dữ liệu kiểm tra SGK và không kết luận tiến hoá', () => {
-  const script = learningScripts.A06;
-  const text = [script.mission, script.action, script.record, script.knowledge, ...script.analyze].join(' ');
-  assert.match(text, /10|25|45/, 'kịch bản A06 phải nhắc tới dữ liệu kiểm tra');
-  assert.doesNotMatch(
-    script.knowledge,
-    /đã tiến hoá xong|chứng minh tiến hoá/,
-    'không được đồng nhất thay đổi cách dùng nguồn sống với tiến hoá',
+test('A01 gộp ổ sinh thái một nhân tố và ổ sinh thái chung từ nhiều nhân tố', () => {
+  const script = learningScripts.A01;
+  const text = [script.mission, script.action, script.knowledge, ...script.observe].join(' ');
+  assert.match(text, /nhiệt độ/i, 'A01 phải khảo sát ổ sinh thái theo một nhân tố');
+  assert.match(text, /độ ẩm/i, 'A01 phải dựng ổ sinh thái chung từ nhiều nhân tố');
+});
+
+test('A02 là chuỗi bốn nhiệm vụ nối tiếp, đúng thứ tự và đúng nội dung', () => {
+  const script = learningScripts.A02;
+  const tasks = script.tasks ?? [];
+  assert.equal(tasks.length, 4, 'A02 phải gộp A03–A06 cũ thành 4 nhiệm vụ');
+
+  assert.deepEqual(
+    tasks.map((task) => task.id),
+    ['task1', 'task2', 'task3', 'task4'],
   );
+  assert.deepEqual(
+    tasks.map((task) => task.visual),
+    ['overlap', 'competition', 'compare', 'divergence'],
+  );
+
+  // Nhiệm vụ 1: chồng lấp, dữ liệu Hình 26.6 gắn nhãn ASSUMED.
+  assert.equal(tasks[0].dataStatus, 'ASSUMED');
+  assert.deepEqual(tasks[0].chartIds, ['a02-overlap']);
+  assert.match(tasks[0].questions.join(' '), /nguồn sống có giới hạn/);
+
+  // Nhiệm vụ 2: ba câu hỏi gợi mở về cạnh tranh, có thao tác mô phỏng.
+  assert.equal(tasks[1].questions.length, 3);
+  assert.ok(tasks[1].chartIds.includes('a02-competition'));
+
+  // Nhiệm vụ 3: hai tình huống đối chiếu, mỗi tình huống có câu hỏi riêng.
+  const situations = tasks[2].situations ?? [];
+  assert.deepEqual(
+    situations.map((item) => item.id),
+    ['A', 'B'],
+    'Nhiệm vụ 3 phải có Tình huống A (loại trừ) và B (phân li)',
+  );
+  assert.match(situations[0].title, /loại trừ/);
+  assert.match(situations[1].title, /phân li/);
+  assert.deepEqual(situations[0].chartIds, ['a02-exclusion']);
+  assert.deepEqual(
+    situations[1].chartIds,
+    ['a02-before', 'a02-after'],
+    'Tình huống B phải đặt cạnh nhau biểu đồ trước và sau khi phân li',
+  );
+  assert.equal(situations[1].questions.length, 2);
+  assert.match(situations[1].description, /cùng thang đo/, 'phải nêu rõ cùng thang đo khi so sánh');
+
+  // Nhiệm vụ 4: sơ đồ tĩnh, không có thanh trượt thời gian.
+  assert.deepEqual(tasks[3].chartIds, []);
+  assert.equal(tasks[3].questions.length, 2);
+  assert.match(tasks[3].action, /sơ đồ tĩnh|không dùng thanh trượt/);
+  assert.match(tasks[3].knowledge, /nhiều thế hệ/);
+});
+
+test('A02 phân biệt chồng lấp với cạnh tranh và loại trừ với phân li', () => {
+  const tasks = learningScripts.A02.tasks ?? [];
+  const overlapKnowledge = tasks[0].knowledge;
+  const competitionKnowledge = tasks[1].knowledge;
+  const consequenceKnowledge = tasks[2].knowledge;
+
+  assert.match(overlapKnowledge, /chưa đủ|chỉ là dữ liệu mô tả/);
+  assert.match(competitionKnowledge, /giới hạn/);
+  assert.match(consequenceKnowledge, /loại trừ/);
+  assert.match(consequenceKnowledge, /phân li/);
+  assert.match(tasks[3].knowledge, /khác về bản chất|thay đổi hành vi/);
+});
+
+test('A03 tích hợp bọ rùa sáu đốm và hệ thống câu hỏi vận dụng', () => {
+  const script = learningScripts.A03;
+  const text = [script.mission, script.action, script.knowledge, script.apply].join(' ');
+  assert.match(text, /Menochilus sexmaculatus/);
+  assert.match(text, /bọ rùa sáu đốm/);
+  assert.match(text, /Kết nối tri thức/);
+  assert.ok(script.analyze.length >= 2, 'A03 cần câu hỏi vận dụng');
 });
 
 test('Module B, C và D công khai với nội dung đã hoàn thiện', () => {
@@ -66,10 +131,7 @@ test('Module B, C và D công khai với nội dung đã hoàn thiện', () => {
     assert.ok(module.units.length > 0);
     for (const unit of module.units) {
       assert.equal(unit.status, 'available', `${unit.id} phải có nội dung thật, không để trạng thái dự kiến`);
-      assert.ok(
-        learningScripts[unit.id],
-        `${unit.id} phải có tiến trình 8 bước đi kèm`,
-      );
+      assert.ok(learningScripts[unit.id], `${unit.id} phải có tiến trình 8 bước đi kèm`);
     }
   }
 });
