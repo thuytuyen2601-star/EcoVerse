@@ -208,3 +208,49 @@ alter table public.question_keys enable row level security;
 alter table public.attempts enable row level security;
 alter table public.attempt_answers enable row level security;
 alter table public.simulation_events enable row level security;
+
+-- =====================================================================
+-- Giai đoạn 5: lưu trữ lâu dài, đồng bộ nhiều thiết bị, lịch sử phiên bản,
+-- sao lưu và chia sẻ. Bốn bảng dưới đây nâng tổng số bảng lên 22.
+-- =====================================================================
+
+create table public.workspaces (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null unique references public.profiles(id) on delete cascade,
+  snapshot jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create table public.workspace_versions (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  label text not null default '',
+  author text not null default '',
+  snapshot jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create table public.workspace_backups (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  checksum text not null,
+  snapshot jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create table public.share_links (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  unit_id text not null,
+  token text not null unique,
+  visibility text not null default 'link' check (visibility in ('public','link','invited')),
+  permission text not null default 'view' check (permission in ('view','copy','edit')),
+  revoked_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create index workspaces_updated_idx on public.workspaces (updated_at desc);
+create index workspace_versions_owner_idx on public.workspace_versions (owner_id, created_at desc);
+create index workspace_backups_owner_idx on public.workspace_backups (owner_id, created_at desc);
+create index share_links_token_idx on public.share_links (token);

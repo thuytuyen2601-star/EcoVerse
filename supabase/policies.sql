@@ -169,3 +169,69 @@ using (public.owns_ecolab_attempt(attempt_id))
 with check (public.owns_ecolab_attempt(attempt_id));
 create policy "simulation_events_delete_owner" on public.simulation_events for delete
 using (public.owns_ecolab_attempt(attempt_id));
+
+-- =====================================================================
+-- Giai đoạn 5: RLS cho dữ liệu người học, phiên bản, sao lưu và chia sẻ.
+-- Bốn vai trò: khách truy cập (anon), học sinh, giáo viên, quản trị viên.
+-- =====================================================================
+alter table public.workspaces enable row level security;
+alter table public.workspace_versions enable row level security;
+alter table public.workspace_backups enable row level security;
+alter table public.share_links enable row level security;
+
+-- Khách: không đọc được dữ liệu riêng tư nào.
+-- Học sinh: chỉ đọc/ghi dữ liệu của chính mình.
+create policy workspaces_owner_read on public.workspaces
+  for select using (owner_id = auth.uid() or public.is_ecolab_teacher_or_admin());
+create policy workspaces_owner_write on public.workspaces
+  for insert with check (owner_id = auth.uid());
+create policy workspaces_owner_update on public.workspaces
+  for update using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy workspaces_admin_delete on public.workspaces
+  for delete using (owner_id = auth.uid() or public.is_ecolab_admin());
+
+-- Giáo viên đọc được phiên bản của học sinh trong lớp mình phụ trách.
+create policy versions_read on public.workspace_versions
+  for select using (
+    owner_id = auth.uid()
+    or public.is_ecolab_admin()
+    or exists (
+      select 1 from public.class_members m
+      join public.classes c on c.id = m.class_id
+      where m.student_id = workspace_versions.owner_id and c.teacher_id = auth.uid()
+    )
+  );
+create policy versions_insert on public.workspace_versions
+  for insert with check (owner_id = auth.uid());
+create policy versions_delete on public.workspace_versions
+  for delete using (owner_id = auth.uid() or public.is_ecolab_admin());
+
+create policy backups_read on public.workspace_backups
+  for select using (owner_id = auth.uid() or public.is_ecolab_admin());
+create policy backups_insert on public.workspace_backups
+  for insert with check (owner_id = auth.uid());
+create policy backups_delete on public.workspace_backups
+  for delete using (owner_id = auth.uid() or public.is_ecolab_admin());
+
+-- Liên kết chia sẻ: chủ sở hữu quản lý; liên kết công khai/chỉ-người-có-liên-kết
+-- cho phép khách đọc đúng bản ghi đó (RLS lọc theo token khi truy vấn).
+create policy shares_owner_all on public.share_links
+  for all using (owner_id = auth.uid() or public.is_ecolab_admin())
+  with check (owner_id = auth.uid());
+create policy shares_public_read on public.share_links
+  for select using (revoked_at is null and visibility in ('public','link'));
+
+-- Storage: ảnh chụp biểu đồ và tệp sao lưu của người dùng.
+insert into storage.buckets (id, name, public)
+values ('ecoverse-assets', 'ecoverse-assets', false)
+on conflict (id) do nothing;
+
+create policy assets_owner_read on storage.objects
+  for select using (
+    bucket_id = 'ecoverse-assets'
+    and (owner = auth.uid() or public.is_ecolab_teacher_or_admin())
+  );
+create policy assets_owner_write on storage.objects
+  for insert with check (bucket_id = 'ecoverse-assets' and owner = auth.uid());
+create policy assets_owner_delete on storage.objects
+  for delete using (bucket_id = 'ecoverse-assets' and owner = auth.uid());
