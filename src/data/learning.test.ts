@@ -67,7 +67,7 @@ test('Module B, C và D công khai với nội dung đã hoàn thiện', () => {
     for (const unit of module.units) {
       assert.equal(unit.status, 'available', `${unit.id} phải có nội dung thật, không để trạng thái dự kiến`);
       assert.ok(
-        learningScripts.some((script) => script.unitId === unit.id),
+        learningScripts[unit.id],
         `${unit.id} phải có tiến trình 8 bước đi kèm`,
       );
     }
