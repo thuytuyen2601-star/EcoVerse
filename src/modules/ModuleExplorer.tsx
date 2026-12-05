@@ -476,6 +476,7 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
           </div>
         </div>
 
+        {mode === 'science' && (
         <div className="teacher-switches" aria-label="Công tắc dành cho giáo viên">
           <span className="teacher-label">Giáo viên</span>
           <label className="switch">
@@ -500,6 +501,7 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
             Chế độ: <strong>{mode === 'discovery' ? 'Học sinh' : 'Giáo viên / nghiên cứu'}</strong>
           </span>
         </div>
+        )}
 
         <div className="sim-body">
           <div className="sim-controls">
@@ -662,6 +664,7 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
                   key={chart.id}
                   chart={chart}
                   highlightIndex={highlightFor(chart.id, chart.labels)}
+                  hideTechnical={mode === 'discovery'}
                   onSelectIndex={
                     unit.id === 'A03'
                       ? (index) => {
@@ -674,15 +677,7 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
               ))}
             </div>
 
-            {mode === 'discovery' ? (
-              <div className="discovery-note">
-                <FlaskConical size={16} />
-                <span>
-                  Chế độ Khám phá giữ giao diện gọn: bạn tự thao tác, quan sát biểu đồ và ghi nhận trước khi xem
-                  giải thích. Chuyển sang chế độ Khoa học để xem tham số, công thức, nguồn dữ liệu và xuất CSV.
-                </span>
-              </div>
-            ) : (
+            {mode === 'science' && (
               <SciencePanel
                 definition={definition}
                 run={run}

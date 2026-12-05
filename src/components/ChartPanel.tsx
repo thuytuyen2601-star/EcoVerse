@@ -8,12 +8,14 @@ interface Props {
   chart: SimulationChart;
   highlightIndex?: number;
   onSelectIndex?: (index: number) => void;
+  /** Chế độ Khám phá: ẩn công thức và nguồn kỹ thuật, chỉ giữ nhãn dữ liệu gọn. */
+  hideTechnical?: boolean;
 }
 
 const formatValue = (value: number): string =>
   Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ',');
 
-export default function ChartPanel({ chart, highlightIndex, onSelectIndex }: Props) {
+export default function ChartPanel({ chart, highlightIndex, onSelectIndex, hideTechnical = false }: Props) {
   const [showTable, setShowTable] = useState(false);
 
   return (
@@ -26,7 +28,7 @@ export default function ChartPanel({ chart, highlightIndex, onSelectIndex }: Pro
             {chart.yAxis.unit})
           </p>
         </div>
-        <DataStatusBadge status={chart.dataStatus} />
+        <DataStatusBadge status={chart.dataStatus} compact />
       </figcaption>
 
       <LineChart
@@ -55,7 +57,7 @@ export default function ChartPanel({ chart, highlightIndex, onSelectIndex }: Pro
       </ul>
 
       {chart.note && <p className="chart-note">{chart.note}</p>}
-      {chart.formula && <code className="chart-formula">{chart.formula}</code>}
+      {chart.formula && !hideTechnical && <code className="chart-formula">{chart.formula}</code>}
 
       <div className="chart-foot">
         <button
@@ -66,7 +68,7 @@ export default function ChartPanel({ chart, highlightIndex, onSelectIndex }: Pro
           <Table2 size={14} />
           {showTable ? 'Ẩn bảng giá trị' : 'Xem giá trị dữ liệu'}
         </button>
-        <span className="chart-source">Nguồn: {chart.source}</span>
+        {!hideTechnical && <span className="chart-source">Nguồn: {chart.source}</span>}
       </div>
 
       {showTable && (
