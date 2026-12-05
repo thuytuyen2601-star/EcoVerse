@@ -22,7 +22,7 @@ import SciencePanel from '../components/SciencePanel';
 import InteractionCard from '../components/InteractionCard';
 import LifeCycleView from '../components/LifeCycleView';
 import EcosystemMap from '../components/EcosystemMap';
-import { INTERACTION_ORDER, getInteraction } from '../data/interactions';
+import { getInteraction } from '../data/interactions';
 import { STAGES, HOST_PLANTS } from '../data/ladybird';
 import { TROPHIC_GROUP_INFO, getEcosystem } from '../data/ecosystems';
 import { describeInteractionForUnit } from '../engine/interactions';
@@ -194,6 +194,79 @@ const CONTROLS: Record<string, Control[]> = {
   D04: ecosystemControls(),
 };
 
+/** Điều khiển cho Module B: chọn quan hệ, cường độ tương tác và nguồn sống. */
+function interactionControls(unitId: string): Control[] {
+  return [
+    {
+      key: 'relation',
+      label: 'Quan hệ đang mô phỏng',
+      help: 'Mỗi quan hệ có cơ chế và tác động riêng; chọn để so sánh trực tiếp.',
+      kind: 'select',
+      options: describeInteractionForUnit(unitId).map((id) => ({
+        value: id,
+        label: getInteraction(id).name,
+      })),
+    },
+    {
+      key: 'intensity',
+      label: 'Cường độ tương tác',
+      help: 'Mức độ tiếp xúc giữa hai loài; 100% là mức tham chiếu.',
+      kind: 'range',
+      min: 0,
+      max: 200,
+      step: 10,
+      unit: '%',
+    },
+    {
+      key: 'supply',
+      label: 'Nguồn sống sẵn có',
+      help: 'Lượng nguồn sống chung mà hai loài cùng sử dụng.',
+      kind: 'range',
+      min: 40,
+      max: 200,
+      step: 10,
+      unit: '%',
+      advanced: true,
+    },
+  ];
+}
+
+/** Điều khiển cho Module D: mùa, áp lực con người và nhóm sinh vật hiển thị. */
+function ecosystemControls(): Control[] {
+  return [
+    {
+      key: 'season',
+      label: 'Mùa',
+      help: 'Mùa khô và mùa mưa làm thay đổi mức sẵn có của nguồn sống.',
+      kind: 'select',
+      options: [
+        { value: 'dry', label: 'Mùa khô' },
+        { value: 'rainy', label: 'Mùa mưa' },
+      ],
+    },
+    {
+      key: 'pressure',
+      label: 'Áp lực con người',
+      help: 'Mức khai thác và chia cắt sinh cảnh (0–100%).',
+      kind: 'range',
+      min: 0,
+      max: 100,
+      step: 5,
+      unit: '%',
+    },
+    {
+      key: 'group',
+      label: 'Nhóm sinh vật hiển thị',
+      help: 'Lọc danh sách loài theo nhóm dinh dưỡng.',
+      kind: 'select',
+      options: [
+        { value: 'all', label: 'Tất cả nhóm' },
+        ...Object.entries(TROPHIC_GROUP_INFO).map(([key, info]) => ({ value: key, label: info.label })),
+      ],
+    },
+  ];
+}
+
 const TIME_DRIVEN = new Set([
   'A05',
   'A06',
@@ -331,6 +404,41 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
     if (unit.id === 'A05') return nearestIndex(labels, clock.time);
     return undefined;
   };
+
+  const relationSpecs = unit.id.startsWith('B')
+    ? describeInteractionForUnit(unit.id).map((id) => getInteraction(id))
+    : [];
+  const activeRelation =
+    relationSpecs.find((spec) => spec.id === String(inputs.relation)) ?? relationSpecs[0] ?? null;
+  const ecosystem = unit.id.startsWith('D') ? getEcosystem(ecosystemIdForUnit(unit.id)) : null;
+  const resourceByZone = ecosystem
+    ? Object.fromEntries(
+        ecosystem.zones.map((zone) => [
+          zone.id,
+          resourceIndex(ecosystem, zone.id, String(inputs.season ?? 'dry'), Number(inputs.pressure ?? 20)),
+        ]),
+      )
+    : undefined;
+
+  const labView = (
+    <>
+      {activeRelation && (
+        <InteractionCard
+          spec={activeRelation}
+          options={relationSpecs}
+          onSelect={(id) => updateInput('relation', id)}
+        />
+      )}
+      {unit.id.startsWith('C') && (
+        <LifeCycleView
+          elapsedDays={clock.time}
+          activeStage={typeof inputs.stage === 'string' ? inputs.stage : undefined}
+          onSelectStage={(id) => updateInput('stage', id)}
+        />
+      )}
+      {ecosystem && <EcosystemMap ecosystem={ecosystem} resourceByZone={resourceByZone} />}
+    </>
+  );
 
   return (
     <div className={`lesson-workspace ${inspectorOpen ? '' : 'inspector-hidden'}`}>
