@@ -19,6 +19,14 @@ import ChartPanel from '../components/ChartPanel';
 import DataStatusBadge from '../components/DataStatusBadge';
 import LearningSteps from '../components/LearningSteps';
 import SciencePanel from '../components/SciencePanel';
+import InteractionCard from '../components/InteractionCard';
+import LifeCycleView from '../components/LifeCycleView';
+import EcosystemMap from '../components/EcosystemMap';
+import { INTERACTION_ORDER, getInteraction } from '../data/interactions';
+import { STAGES, HOST_PLANTS } from '../data/ladybird';
+import { TROPHIC_GROUP_INFO, getEcosystem } from '../data/ecosystems';
+import { describeInteractionForUnit } from '../engine/interactions';
+import { ecosystemIdForUnit, resourceIndex } from '../engine/ecosystems';
 
 interface Props {
   unit: LessonUnit;
@@ -150,9 +158,56 @@ const CONTROLS: Record<string, Control[]> = {
       kind: 'toggle',
     },
   ],
+  B01: interactionControls('B01'),
+  B02: interactionControls('B02'),
+  B03: interactionControls('B03'),
+  C01: [
+    { key: 'temperature', label: 'Nhiệt độ', help: 'Ảnh hưởng trực tiếp đến tốc độ phát triển.', kind: 'range', min: 15, max: 36, step: 1, unit: '°C' },
+    { key: 'humidity', label: 'Độ ẩm', help: 'Ảnh hưởng đến tỉ lệ sống của trứng và nhộng.', kind: 'range', min: 20, max: 100, step: 5, unit: '%' },
+  ],
+  C02: [
+    { key: 'temperature', label: 'Nhiệt độ', help: 'Điều chỉnh sức ăn của từng giai đoạn.', kind: 'range', min: 15, max: 36, step: 1, unit: '°C' },
+    { key: 'preyDensity', label: 'Mật độ rệp trên cây', help: 'Số con rệp có sẵn trên một cây chủ.', kind: 'range', min: 10, max: 300, step: 10, unit: 'con/cây' },
+    {
+      key: 'stage',
+      label: 'Giai đoạn đang xét',
+      help: 'Chọn giai đoạn để so sánh sức ăn.',
+      kind: 'select',
+      options: STAGES.map((stage) => ({ value: stage.id, label: stage.name })),
+    },
+  ],
+  C03: [
+    { key: 'temperature', label: 'Nhiệt độ', help: 'Nhiệt độ môi trường quan sát.', kind: 'range', min: 15, max: 36, step: 1, unit: '°C' },
+    { key: 'humidity', label: 'Độ ẩm', help: 'Ảnh hưởng đến hiệu quả tìm mồi.', kind: 'range', min: 20, max: 100, step: 5, unit: '%' },
+    { key: 'preyDensity', label: 'Mật độ rệp trên cây', help: 'Nguồn thức ăn sẵn có.', kind: 'range', min: 10, max: 300, step: 10, unit: 'con/cây' },
+    {
+      key: 'host',
+      label: 'Cây chủ',
+      help: 'Nơi bọ rùa tìm kiếm rệp.',
+      kind: 'select',
+      options: HOST_PLANTS.map((plant) => ({ value: plant.id, label: plant.name })),
+    },
+  ],
+  D01: ecosystemControls(),
+  D02: ecosystemControls(),
+  D03: ecosystemControls(),
+  D04: ecosystemControls(),
 };
 
-const TIME_DRIVEN = new Set(['A05', 'A06']);
+const TIME_DRIVEN = new Set([
+  'A05',
+  'A06',
+  'B01',
+  'B02',
+  'B03',
+  'C01',
+  'C02',
+  'C03',
+  'D01',
+  'D02',
+  'D03',
+  'D04',
+]);
 const MODE_KEY = 'ecoverse-mode';
 const TEACHER_KEY = 'ecoverse-teacher-settings';
 
@@ -283,7 +338,7 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
         <div className="sim-head">
           <div className="sim-head-text">
             <span className="eyebrow">
-              MODULE A · {unit.id}
+              MODULE {unit.id.charAt(0)} · {unit.id}
             </span>
             <h2>{unit.title}</h2>
             <p>{unit.subtitle}</p>
@@ -491,6 +546,8 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
           </div>
 
           <div className="sim-stage">
+            {labView}
+
             <div className={`chart-grid ${run.charts.length > 1 ? 'two' : ''}`}>
               {run.charts.map((chart) => (
                 <ChartPanel
