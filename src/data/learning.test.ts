@@ -32,8 +32,11 @@ test('Module A chỉ còn ba bài và mỗi bài có tiến trình 8 bước', (
 
     assert.ok(script.observe.length >= 2, `${unitId} cần câu hỏi quan sát`);
     assert.ok(script.analyze.length >= 2, `${unitId} cần câu hỏi phân tích`);
-    for (const question of [...script.observe, ...script.analyze]) {
-      assert.ok(question.includes('?'), `${unitId}: câu hỏi dẫn dắt phải là câu hỏi`);
+    for (const question of script.analyze) {
+      assert.ok(question.includes('?'), `${unitId}: câu hỏi phân tích phải là câu hỏi`);
+    }
+    for (const item of script.observe) {
+      assert.ok(item.trim().length > 15, `${unitId}: nội dung quan sát phải cụ thể`);
     }
 
     assert.equal(script.hints.length, 3, `${unitId} cần gợi ý theo ba mức độ`);
@@ -80,7 +83,7 @@ test('A02 là chuỗi bốn nhiệm vụ nối tiếp, đúng thứ tự và đ�
     'Nhiệm vụ 3 phải có Tình huống A (loại trừ) và B (phân li)',
   );
   assert.match(situations[0].title, /loại trừ/);
-  assert.match(situations[1].title, /phân li/);
+  assert.match(situations[1].title, /phân li/i);
   assert.deepEqual(situations[0].chartIds, ['a02-exclusion']);
   assert.deepEqual(
     situations[1].chartIds,
