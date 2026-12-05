@@ -54,7 +54,7 @@ test('Kịch bản A06 dùng đúng dữ liệu kiểm tra SGK và không kết 
   );
 });
 
-test('Module B, C và D vẫn hiển thị công khai với trạng thái riêng', () => {
+test('Module B, C và D công khai với nội dung đã hoàn thiện', () => {
   assert.deepEqual(
     modules.map((item) => item.id),
     ['A', 'B', 'C', 'D'],
@@ -62,10 +62,14 @@ test('Module B, C và D vẫn hiển thị công khai với trạng thái riêng
   for (const id of ['B', 'C', 'D']) {
     const module = modules.find((item) => item.id === id);
     assert.ok(module);
+    assert.equal(module.status, 'available');
     assert.ok(module.units.length > 0);
-    assert.ok(module.status !== 'available', `${id} phải được đánh dấu đang phát triển/dự kiến`);
     for (const unit of module.units) {
-      assert.notEqual(unit.status, 'available', `${unit.id} chưa được mở để tránh nội dung giả`);
+      assert.equal(unit.status, 'available', `${unit.id} phải có nội dung thật, không để trạng thái dự kiến`);
+      assert.ok(
+        learningScripts.some((script) => script.unitId === unit.id),
+        `${unit.id} phải có tiến trình 8 bước đi kèm`,
+      );
     }
   }
 });
