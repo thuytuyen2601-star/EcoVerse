@@ -29,11 +29,11 @@ export const modules: ModuleDefinition[] = [
     subtitle: 'Ecological interactions',
     description:
       'Khám phá các mối quan hệ hỗ trợ và đối kháng giữa các loài trong quần xã, kèm yêu cầu bằng chứng trước khi kết luận.',
-    status: 'in-progress',
+    status: 'available',
     units: [
-      { id: 'B01', title: 'Quan hệ hỗ trợ', subtitle: 'Cộng sinh, hợp tác và hội sinh', status: 'in-progress' },
-      { id: 'B02', title: 'Quan hệ đối kháng', subtitle: 'Cạnh tranh, kí sinh và sinh vật ăn sinh vật', status: 'in-progress' },
-      { id: 'B03', title: 'Ức chế – cảm nhiễm', subtitle: 'Tác động bất lợi giữa các loài', status: 'planned' },
+      { id: 'B01', title: 'Quan hệ hỗ trợ', subtitle: 'Cộng sinh, hợp tác và hội sinh', status: 'available' },
+      { id: 'B02', title: 'Quan hệ đối kháng', subtitle: 'Cạnh tranh, kí sinh và sinh vật ăn sinh vật', status: 'available' },
+      { id: 'B03', title: 'Ức chế – cảm nhiễm', subtitle: 'Phân biệt bảy kiểu quan hệ bằng bằng chứng', status: 'available' },
     ],
   },
   {
@@ -42,11 +42,11 @@ export const modules: ModuleDefinition[] = [
     subtitle: 'Species & interactions',
     description:
       'Quan sát sinh vật, tập tính, nguồn thức ăn và cách chúng tương tác với môi trường sống trong không gian mô phỏng.',
-    status: 'in-progress',
+    status: 'available',
     units: [
-      { id: 'C01', title: 'Bọ rùa sáu đốm', subtitle: 'Vòng đời và tập tính ăn rệp', status: 'in-progress' },
-      { id: 'C02', title: 'Tương tác sinh vật – nguồn sống', subtitle: 'Tìm kiếm, tiếp cận và sử dụng tài nguyên', status: 'planned' },
-      { id: 'C03', title: 'Biến động nguồn sống', subtitle: 'Theo dõi tài nguyên qua thời gian mô phỏng', status: 'planned' },
+      { id: 'C01', title: 'Bọ rùa sáu đốm', subtitle: 'Hình thái, vòng đời và ảnh hưởng nhiệt độ', status: 'available' },
+      { id: 'C02', title: 'Sức ăn và nguồn thức ăn', subtitle: 'So sánh sức ăn giữa các giai đoạn', status: 'available' },
+      { id: 'C03', title: 'Tương tác sinh vật – môi trường', subtitle: 'Độ ẩm, cây chủ và hiệu quả tìm mồi', status: 'available' },
     ],
   },
   {
@@ -55,12 +55,12 @@ export const modules: ModuleDefinition[] = [
     subtitle: 'Ecosystem explorer',
     description:
       'Khám phá bản đồ sinh thái, các nhóm sinh vật, dòng năng lượng và mạng lưới thức ăn của những hệ sinh thái tiêu biểu.',
-    status: 'in-progress',
+    status: 'available',
     units: [
-      { id: 'D01', title: 'Rừng nhiệt đới Cát Tiên', subtitle: 'Hệ sinh thái rừng nhiệt đới Việt Nam', status: 'in-progress' },
-      { id: 'D02', title: 'Đồng cỏ Serengeti', subtitle: 'Quan hệ giữa loài ăn cỏ và thú săn mồi', status: 'planned' },
-      { id: 'D03', title: 'Rừng ngập mặn Cần Giờ', subtitle: 'Sinh vật và mạng lưới thức ăn vùng triều', status: 'planned' },
-      { id: 'D04', title: 'Rừng ôn đới Białowieża', subtitle: 'Phân bố sinh vật và quan hệ dinh dưỡng', status: 'planned' },
+      { id: 'D01', title: 'Rừng nhiệt đới Cát Tiên', subtitle: 'Hệ sinh thái rừng nhiệt đới Việt Nam', status: 'available' },
+      { id: 'D02', title: 'Đồng cỏ Serengeti', subtitle: 'Quan hệ giữa loài ăn cỏ và thú săn mồi', status: 'available' },
+      { id: 'D03', title: 'Rừng ngập mặn Cần Giờ', subtitle: 'Sinh vật và mạng lưới thức ăn vùng triều', status: 'available' },
+      { id: 'D04', title: 'Rừng ôn đới Białowieża', subtitle: 'Phân bố sinh vật và quan hệ dinh dưỡng', status: 'available' },
     ],
   },
 ];
