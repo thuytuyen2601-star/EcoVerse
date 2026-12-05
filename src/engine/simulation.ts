@@ -62,6 +62,7 @@ export function runSimulation(
     ecologicalTime: time,
     metrics: output.metrics,
     charts: output.charts,
+    parameters: output.parameters ?? definition.parameters,
   };
 }
 

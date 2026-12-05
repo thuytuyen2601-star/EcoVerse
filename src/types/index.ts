@@ -170,6 +170,7 @@ export interface SimulationRun {
   ecologicalTime: number;
   metrics: SimulationMetric[];
   charts: SimulationChart[];
+  parameters: ModelParameter[];
 }
 
 export interface SavedAttempt {

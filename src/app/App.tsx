@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { availableUnits, modules, totalUnits } from '../data/modules';
 import type { LessonUnit, ModuleDefinition, ModuleId, SavedAttempt } from '../types';
+import { LEARNING_PHASES } from '../types';
 import StatusPill from '../components/StatusPill';
 import ModuleExplorer from '../modules/ModuleExplorer';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
