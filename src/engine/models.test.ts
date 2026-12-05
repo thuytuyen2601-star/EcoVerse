@@ -22,60 +22,88 @@ const metricValue = (run: SimulationRun, label: string): string => {
   return metric.value;
 };
 
-test('A01: mỗi loài có đỉnh phản ứng riêng và hai phía đỉnh đều kém thuận lợi', () => {
-  const at = (temperature: number, species = 'temperate') =>
-    Number(metricValue(runSimulation('A01', { species, temperature }), 'Mức độ phù hợp').replace('%', ''));
-
-  for (const species of ['cool', 'temperate', 'warm']) {
-    const optimum = { cool: 12, temperate: 20, warm: 28 }[species] as number;
-    const peak = at(optimum, species);
-    assert.equal(peak, 100, `${species} phải đạt 100% tại nhiệt độ tối ưu`);
-    assert.ok(at(Math.max(0, optimum - 15), species) < 60);
-    assert.ok(at(Math.min(40, optimum + 15), species) < 60);
+test('A01: mỗi loài có đỉnh phản ứng riêng và ổ sinh thái chung bị chặn bởi nhân tố bất lợi', () => {
+  const optima: Record<string, number> = { cool: 12, temperate: 20, warm: 28 };
+  for (const [species, optimum] of Object.entries(optima)) {
+    const run = runSimulation('A01', { species, temperature: optimum, humidity: 65 });
+    const chart = chartOf(run, 'a01-response');
+    assert.equal(chart.yAxis.unit, '%');
+    assert.equal(chart.xAxis.unit, '°C');
+    assert.equal(chart.yMax, 100);
+    assert.equal(chart.dataStatus, 'CALCULATED');
+    const values = seriesValues(chart, 'suitability');
+    const labels = chart.labels.map(Number);
+    const peakIndex = values.indexOf(Math.max(...values));
+    assert.equal(Math.max(...values), 100, `${species} phải đạt 100% tại nhiệt độ tối ưu`);
+    assert.ok(Math.abs(labels[peakIndex] - optimum) <= 5, `${species} có đỉnh quanh ${optimum}°C`);
+    const far = values.filter((_, index) => Math.abs(labels[index] - optimum) >= 15);
+    assert.ok(far.every((value) => value < 60), `${species} phải kém thuận lợi khi xa đỉnh`);
   }
 
-  const run = runSimulation('A01', { temperature: 25 });
-  const chart = chartOf(run, 'a01-response');
-  assert.equal(chart.yAxis.unit, '%');
-  assert.equal(chart.xAxis.unit, '°C');
-  assert.equal(chart.yMax, 100);
-  assert.equal(chart.series.length, 1);
-  assert.equal(chart.dataStatus, 'CALCULATED');
-  assert.ok(chart.title.includes('Đường cong phản ứng'));
+  const dry = runSimulation('A01', { temperature: 20, humidity: 20 });
+  const combined = chartOf(dry, 'a01-combined');
+  const alone = seriesValues(combined, 'temp-alone');
+  const merged = seriesValues(combined, 'combined');
+  merged.forEach((value, index) => assert.ok(value <= alone[index] + 0.001));
+  assert.equal(metricValue(dry, 'Nhân tố đang giới hạn'), 'Độ ẩm');
+  assert.ok(Number(metricValue(dry, 'Mức phù hợp chung').replace('%', '')) < 60);
 });
 
-test('A02: hai nhân tố cùng tác động và nhân tố bất lợi quyết định mức phù hợp tổ hợp', () => {
-  const run = runSimulation('A02', { temperature: 20, humidity: 65 });
-  assert.equal(run.charts.length, 2);
-  const temp = chartOf(run, 'a02-temperature');
-  const humidity = chartOf(run, 'a02-humidity');
-  assert.equal(temp.xAxis.unit, '°C');
-  assert.equal(humidity.xAxis.unit, '%');
-  assert.deepEqual(
-    temp.labels,
-    ['0', '5', '10', '15', '20', '25', '30', '35', '40'],
+test('A02: chồng lấp chỉ là dữ liệu mô tả, kết luận cạnh tranh cần nguồn sống giới hạn', () => {
+  const run = runSimulation('A02', { supply: 120, dominance: 0.75 });
+  assert.equal(run.charts.length, 5);
+
+  const overlap = chartOf(run, 'a02-overlap');
+  assert.equal(overlap.dataStatus, 'ASSUMED');
+  assert.deepEqual(overlap.labels, ['Rất nhỏ', 'Nhỏ', 'Trung bình', 'Lớn', 'Rất lớn']);
+  assert.deepEqual(seriesValues(overlap, 'species-i'), [10, 25, 45, 15, 5]);
+  assert.deepEqual(seriesValues(overlap, 'species-ii'), [12, 24, 42, 18, 4]);
+
+  const before = chartOf(run, 'a02-before');
+  const after = chartOf(run, 'a02-after');
+  assert.equal(before.yMax, after.yMax, 'hai biểu đồ trước/sau phải cùng thang đo');
+  assert.deepEqual(before.labels, after.labels, 'phải dùng cùng nhóm phân loại');
+  assert.deepEqual(seriesValues(after, 'ii-after'), [35, 30, 20, 10, 5]);
+  assert.ok(
+    Number(metricValue(run, 'Mức chồng lấp sau phân li')) <
+      Number(metricValue(run, 'Mức chồng lấp mô tả (0–1)')),
+    'phân li ổ sinh thái phải làm giảm mức chồng lấp',
   );
 
-  const combined = Number(metricValue(run, 'Mức phù hợp tổ hợp').replace('%', ''));
-  assert.equal(combined, 100);
+  const plenty = runSimulation('A02', { supply: 400, dominance: 0.75 });
+  assert.match(metricValue(plenty, 'Kết luận cạnh tranh'), /Chưa đủ căn cứ/);
 
-  const dry = runSimulation('A02', { temperature: 20, humidity: 10 });
-  assert.equal(metricValue(dry, 'Nhân tố đang giới hạn'), 'Độ ẩm');
-  assert.ok(Number(metricValue(dry, 'Mức phù hợp tổ hợp').replace('%', '')) < 60);
+  const scarce = runSimulation('A02', { supply: 80, dominance: 0.75 });
+  assert.match(metricValue(scarce, 'Kết luận cạnh tranh'), /Có cơ sở/);
+  assert.ok(Number(metricValue(scarce, 'Nhu cầu được đáp ứng – loài I').replace('%', '')) < 100);
 });
 
-test('A03: phổ sử dụng nguồn sống chuẩn hoá 100% và hẹp lại khi tăng độ tập trung', () => {
-  const broad = runSimulation('A03', { concentration: 0.4 });
-  const narrow = runSimulation('A03', { concentration: 2 });
-  const broadValues = seriesValues(chartOf(broad, 'a03-use-curve'), 'usage');
-  const narrowValues = seriesValues(chartOf(narrow, 'a03-use-curve'), 'usage');
+test('A03: bọ rùa sáu đốm – ba nhóm nhân tố và nhân tố giới hạn', () => {
+  const run = runSimulation('A03', { temperature: 27, humidity: 70, preyDensity: 120, host: 'bean' });
+  assert.equal(run.charts.length, 4);
+  assert.equal(chartOf(run, 'a03-temperature').xAxis.unit, '°C');
+  assert.equal(chartOf(run, 'a03-humidity').xAxis.unit, '%');
+  assert.equal(chartOf(run, 'a03-prey').xAxis.unit, 'con/cây');
+  const niche = chartOf(run, 'a03-niche');
+  assert.equal(niche.yMax, 100);
+  assert.equal(niche.dataStatus, 'CALCULATED');
+  assert.equal(metricValue(run, 'Cây chủ'), 'Cây đậu');
 
-  assert.equal(broadValues.length, 5);
-  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-  assert.ok(Math.abs(sum(broadValues) - 100) < 1);
-  assert.ok(Math.abs(sum(narrowValues) - 100) < 1);
-  assert.ok(Math.max(...narrowValues) > Math.max(...broadValues), 'κ lớn hơn phải làm đỉnh cao hơn');
-  assert.equal(chartOf(narrow, 'a03-use-curve').yMax, 100);
+  const dry = runSimulation('A03', { temperature: 27, humidity: 20, preyDensity: 120, host: 'bean' });
+  assert.equal(metricValue(dry, 'Nhân tố đang giới hạn'), 'Độ ẩm');
+  assert.ok(
+    Number(metricValue(dry, 'Mức phù hợp chung').replace('%', '')) <
+      Number(metricValue(run, 'Mức phù hợp chung').replace('%', '')),
+    'độ ẩm bất lợi phải làm giảm mức phù hợp chung',
+  );
+
+  const rose = runSimulation('A03', { temperature: 27, humidity: 70, preyDensity: 120, host: 'rose' });
+  assert.equal(metricValue(rose, 'Cây chủ'), 'Cây hồng');
+  assert.ok(
+    Number(metricValue(rose, 'Mức phù hợp chung').replace('%', '')) <=
+      Number(metricValue(run, 'Mức phù hợp chung').replace('%', '')),
+    'cây chủ kém phù hợp không thể làm tăng mức phù hợp',
+  );
 });
 
 test('A04: chồng lấp tăng khi hai phổ rộng ra và chỉ số không phải ngưỡng cạnh tranh', () => {
