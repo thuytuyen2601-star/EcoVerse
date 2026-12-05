@@ -135,7 +135,7 @@ export const learningScripts: Record<string, LearningScript> = {
     action:
       'Đặt nguồn sống ở mức thấp sao cho tổng nhu cầu vượt nguồn cung, chạy thời gian sinh thái ít nhất 6 thế hệ. Sau đó tăng nguồn sống và chạy lại.',
     observe: [
-      'Phần nhu cầu được đáp ứng của mỗi loài ở thế hệ đầu và sau 6 thế hệ.',
+      'Phần nhu cầu được đáp ứng của mỗi loài thay đổi thế nào từ thế hệ đầu đến sau 6 thế hệ?',
       'Tổng phân bổ có vượt nguồn sống không?',
       'Đường quần thể thay đổi khác nhau thế nào giữa hai lần chạy?',
     ],
