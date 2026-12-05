@@ -12,8 +12,16 @@ import {
 } from './simulation.ts';
 
 test('Bảy mô phỏng A01–A07 dùng chung một bộ máy', () => {
-  assert.deepEqual(Object.keys(SIMULATIONS), ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']);
-  for (const unitId of Object.keys(SIMULATIONS)) {
+  const keys = Object.keys(SIMULATIONS);
+  for (const unitId of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) {
+    assert.ok(keys.includes(unitId), `${unitId} phải còn định nghĩa mô phỏng`);
+  }
+  assert.deepEqual(
+    keys.filter((key) => key.endsWith('_LEGACY')).sort(),
+    ['A01_LEGACY', 'A02_LEGACY', 'A03_LEGACY'],
+    'định nghĩa cũ chỉ được giữ làm bí danh lịch sử',
+  );
+  for (const unitId of keys) {
     const definition = getSimulation(unitId);
     assert.ok(definition, `${unitId} phải có định nghĩa`);
     assert.equal(definition.unitId, unitId);
