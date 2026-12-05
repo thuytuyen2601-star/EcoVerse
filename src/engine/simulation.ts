@@ -12,9 +12,20 @@ import type {
   SimulationRun,
 } from '../types';
 import { SIMULATIONS } from './models';
+import { INTERACTION_SIMULATIONS } from './interactions';
+import { LADYBIRD_SIMULATIONS } from './ladybird';
+import { ECOSYSTEM_SIMULATIONS } from './ecosystems';
+
+/** Bản đồ mô phỏng của cả bốn mô-đun. */
+export const ALL_SIMULATIONS: Record<string, SimulationDefinition> = {
+  ...SIMULATIONS,
+  ...INTERACTION_SIMULATIONS,
+  ...LADYBIRD_SIMULATIONS,
+  ...ECOSYSTEM_SIMULATIONS,
+};
 
 export function getSimulation(unitId: string): SimulationDefinition | undefined {
-  return SIMULATIONS[unitId];
+  return ALL_SIMULATIONS[unitId];
 }
 
 export function resolveInputs(
