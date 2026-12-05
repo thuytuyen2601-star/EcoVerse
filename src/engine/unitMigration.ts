@@ -87,6 +87,38 @@ export function mergeLearningProgress(entries: { unitId: string; progress: Learn
 }
 
 /** Gộp toàn bộ bản ghi tiến trình cũ thành bản ghi theo 3 bài mới. */
+export interface ProgressSummaryEntry {
+  completedSteps: number;
+  totalSteps: number;
+  updatedAt: string;
+}
+
+/**
+ * Quy đổi bản ghi tiến trình tóm tắt (snapshot của Supabase/bản cục bộ)
+ * sang khoá A01–A03 mới, gộp nhiều bài cũ vào cùng một bài bằng cách lấy
+ * số bước hoàn thành lớn nhất và mốc cập nhật mới nhất.
+ */
+export function migrateProgressSummary(
+  record: Record<string, ProgressSummaryEntry>,
+): Record<string, ProgressSummaryEntry> {
+  const next: Record<string, ProgressSummaryEntry> = {};
+  for (const [unitId, entry] of Object.entries(record)) {
+    const target = migrateUnitId(unitId);
+    const existing = next[target];
+    if (!existing) {
+      next[target] = { ...entry };
+      continue;
+    }
+    next[target] = {
+      completedSteps: Math.max(existing.completedSteps, entry.completedSteps),
+      totalSteps: Math.max(existing.totalSteps, entry.totalSteps),
+      updatedAt: entry.updatedAt > existing.updatedAt ? entry.updatedAt : existing.updatedAt,
+    };
+  }
+  return next;
+}
+
+/** Quy đổi toàn bộ bản ghi tiến trình chi tiết sang khoá A01–A03. */
 export function migrateProgressRecord(record: Record<string, LearningProgress>): Record<string, LearningProgress> {
   const next: Record<string, LearningProgress> = {};
   for (const [unitId, progress] of Object.entries(record)) {
