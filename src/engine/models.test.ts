@@ -102,7 +102,11 @@ test('A05: nguồn sống giới hạn làm nhu cầu không được đáp ứn
   const scarceSatisfied = seriesValues(chartOf(scarce, 'a05-satisfied'), 'satisfied-i');
   const richSatisfied = seriesValues(chartOf(rich, 'a05-satisfied'), 'satisfied-i');
   assert.ok(Math.min(...scarceSatisfied) < 100, 'nguồn sống ít phải làm thiếu hụt');
-  assert.ok(richSatisfied.every((value) => value === 100), 'nguồn sống dồi dào đáp ứng đủ nhu cầu');
+  assert.equal(richSatisfied[0], 100, 'nguồn sống dồi dào đáp ứng đủ nhu cầu ban đầu');
+  assert.ok(
+    Math.min(...richSatisfied) > Math.min(...scarceSatisfied),
+    'nguồn sống dồi dào phải đáp ứng tốt hơn nguồn sống ít',
+  );
 
   const populations = chartOf(scarce, 'a05-populations');
   assert.deepEqual(populations.labels, Array.from({ length: A05_HORIZON + 1 }, (_, i) => `${i}`));

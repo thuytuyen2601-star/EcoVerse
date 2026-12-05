@@ -31,8 +31,8 @@ src/
   modules/ModuleExplorer.tsx  # Khu mô phỏng + bảng điều khiển cho từng bài A01–A07
   components/
     LineChart.tsx          # Biểu đồ đường SVG, chọn được điểm dữ liệu
-    LearningGuide.tsx      # Nhiệm vụ học tập theo bước, gợi ý, ghi nhận
-    KnowledgePanel.tsx     # Kiến thức hình thành
+    LearningSteps.tsx      # 8 bước: nhiệm vụ → … → vận dụng, gợi ý, ghi nhận
+    SciencePanel.tsx       # Chế độ Khoa học: tham số, công thức, so sánh, CSV
     StatusPill.tsx         # Nhãn trạng thái Sẵn sàng / Đang phát triển / Theo kế hoạch
   data/
     modules.ts             # Bản đồ Module A–D và toàn bộ bài học

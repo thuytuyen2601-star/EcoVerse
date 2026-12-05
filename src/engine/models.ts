@@ -253,7 +253,9 @@ const A03: SimulationDefinition = {
   defaults: { concentration: 1 },
   run: (inputs: SimulationInputs): SimulationOutput => {
     const concentration = num(inputs.concentration, 1);
-    const usage = scaleDispersion(A03_BASE, concentration).map(round1);
+    const scaled = scaleDispersion(A03_BASE, concentration);
+    const total = scaled.reduce((sum, value) => sum + value, 0) || 1;
+    const usage = scaled.map((value) => round1((value / total) * 100));
     const peakIndex = usage.indexOf(Math.max(...usage));
     const lowIndex = usage.indexOf(Math.min(...usage));
     const average = round1(usage.reduce((sum, value) => sum + value, 0) / Math.max(1, usage.length));
@@ -325,8 +327,9 @@ const A04: SimulationDefinition = {
   run: (inputs: SimulationInputs): SimulationOutput => {
     const breadthI = num(inputs.breadthI, 1);
     const breadthII = num(inputs.breadthII, 1.3);
-    const profileI = scaleDispersion(A04_I, breadthI).map(round1);
-    const profileII = scaleDispersion(A04_II, breadthII).map(round1);
+    // Độ rộng ổ lớn hơn ⇒ phổ trải rộng hơn, nên truyền nghịch đảo hệ số tập trung.
+    const profileI = scaleDispersion(A04_I, 1 / Math.max(0.2, breadthI)).map(round1);
+    const profileII = scaleDispersion(A04_II, 1 / Math.max(0.2, breadthII)).map(round1);
     const overlap = round1(descriptiveOverlap(profileI, profileII) * 100) / 100;
     const shared = profileI.filter((value, index) => value > 0 && profileII[index] > 0).length;
 
