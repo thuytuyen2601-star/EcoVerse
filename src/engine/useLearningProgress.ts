@@ -1,46 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AnswerKey, LearningProgress } from '../types';
 import { emptyProgress } from './progress';
-
-const storageKey = (unitId: string) => `ecoverse-progress-${unitId}`;
-
-function readProgress(unitId: string): LearningProgress {
-  try {
-    const raw = window.localStorage.getItem(storageKey(unitId));
-    if (!raw) return emptyProgress();
-    const parsed = JSON.parse(raw) as Partial<LearningProgress>;
-    const base = emptyProgress();
-    return {
-      acknowledged: {
-        mission: Boolean(parsed.acknowledged?.mission),
-        observe: Boolean(parsed.acknowledged?.observe),
-      },
-      interactions: Number.isFinite(parsed.interactions) ? Number(parsed.interactions) : 0,
-      answers: { ...base.answers, ...(parsed.answers ?? {}) },
-    };
-  } catch {
-    return emptyProgress();
-  }
-}
+import { clearStoredProgress, readStoredProgress, writeStoredProgress } from './progressStorage';
 
 /** Tiến trình 8 bước của một bài, được lưu cục bộ để không mất khi tải lại. */
 export function useLearningProgress(unitId: string) {
-  const [progress, setProgress] = useState<LearningProgress>(() => readProgress(unitId));
+  const [progress, setProgress] = useState<LearningProgress>(() => readStoredProgress(unitId));
 
   useEffect(() => {
-    setProgress(readProgress(unitId));
+    setProgress(readStoredProgress(unitId));
   }, [unitId]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(storageKey(unitId), JSON.stringify(progress));
-    } catch {
-      /* Trình duyệt riêng tư có thể chặn localStorage. */
-    }
+    writeStoredProgress(unitId, progress);
   }, [progress, unitId]);
 
   const acknowledge = useCallback((phase: 'mission' | 'observe') => {
-    setProgress((current) => ({ ...current, acknowledged: { ...current.acknowledged, [phase]: true } }));
+    setProgress((current) => ({
+      ...current,
+      acknowledged: { ...current.acknowledged, [phase]: true },
+    }));
   }, []);
 
   const addInteraction = useCallback(() => {
@@ -52,8 +31,9 @@ export function useLearningProgress(unitId: string) {
   }, []);
 
   const reset = useCallback(() => {
+    clearStoredProgress(unitId);
     setProgress(emptyProgress());
-  }, []);
+  }, [unitId]);
 
   return { progress, acknowledge, addInteraction, setAnswer, reset };
 }
