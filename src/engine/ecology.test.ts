@@ -68,7 +68,10 @@ test('narrower niche breadth reduces overlap between two species', () => {
 
 test('scale dispersion keeps the mean and factor 1 is unchanged', () => {
   const base = [12, 35, 82, 64, 28];
-  assert.deepEqual(scaleDispersion(base, 1), base);
+  const unchanged = scaleDispersion(base, 1);
+  assert.equal(unchanged.length, base.length);
+  // Factor 1 must reproduce the profile; the mean is recomputed in floating point.
+  unchanged.forEach((value, index) => assert.ok(Math.abs(value - base[index]) < 1e-9));
   const widened = scaleDispersion(base, 1.8);
   const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
   assert.ok(Math.abs(mean(widened) - mean(base)) < 1e-9);
