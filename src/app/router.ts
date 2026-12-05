@@ -48,7 +48,7 @@ export function parseHash(hash: string): Route {
 }
 
 export function href(page: PageId, param?: string): string {
-  if (page === 'lab') return param ? `#/lab/${param}` : '#/';
+  if (page === 'lab') return param ? `#/lab/${param}` : '#/lab';
   return param ? `#/${page}/${param}` : `#/${page}`;
 }
 
@@ -66,17 +66,27 @@ export function useHashRoute(): Route {
   return route;
 }
 
-export const NAV_ITEMS: { page: PageId; label: string }[] = [
+/** Bốn mục điều hướng chính hiển thị trên thanh trên cùng. */
+export const PRIMARY_NAV: { page: PageId; label: string }[] = [
   { page: 'home', label: 'Trang chủ' },
-  { page: 'about', label: 'Giới thiệu' },
-  { page: 'modules', label: 'Mô-đun' },
-  { page: 'tasks', label: 'Nhiệm vụ' },
-  { page: 'results', label: 'Kết quả' },
+  { page: 'lab', label: 'Phòng thí nghiệm' },
+  { page: 'results', label: 'Kết quả học tập' },
   { page: 'account', label: 'Tài khoản' },
-  { page: 'classes', label: 'Lớp học' },
-  { page: 'admin', label: 'Quản trị' },
-  { page: 'science', label: 'Dữ liệu khoa học' },
-  { page: 'versions', label: 'Phiên bản' },
-  { page: 'backup', label: 'Sao lưu' },
-  { page: 'share', label: 'Chia sẻ' },
+];
+
+/** Trang quản lý nâng cao – chỉ nằm trong menu thả xuống, không bày ra thanh chính. */
+export const ADVANCED_ITEMS: { page: PageId; label: string }[] = [
+  { page: 'classes', label: 'Quản lý lớp học' },
+  { page: 'science', label: 'Quản lý dữ liệu khoa học' },
+  { page: 'versions', label: 'Lịch sử phiên bản' },
+  { page: 'backup', label: 'Sao lưu & khôi phục' },
+  { page: 'admin', label: 'Quản trị hệ thống' },
+];
+
+/** Trang phụ trợ, gom chung vào nhóm "Khác" của menu thả xuống. */
+export const EXTRA_ITEMS: { page: PageId; label: string }[] = [
+  { page: 'about', label: 'Giới thiệu EcoVerse' },
+  { page: 'modules', label: 'Danh sách mô-đun' },
+  { page: 'tasks', label: 'Nhiệm vụ học tập' },
+  { page: 'share', label: 'Chia sẻ nội dung' },
 ];

@@ -29,7 +29,7 @@ export default function Root() {
   const route = useHashRoute();
   const attempts = useMemo(() => readAttempts(), [route.page, route.param]);
 
-  if (route.page === 'lab') return <App />;
+  if (route.page === 'lab') return <App initialUnit={route.param} />;
 
   const onExportCsv = () => {
     const url = URL.createObjectURL(
