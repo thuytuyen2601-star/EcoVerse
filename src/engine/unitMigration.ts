@@ -33,8 +33,8 @@ export const LEGACY_UNIT_MAP: Record<string, ModuleAUnitId> = {
 /** Các bài cũ được gộp vào mỗi bài mới. */
 export const LEGACY_SOURCES: Record<ModuleAUnitId, string[]> = {
   A01: ['A01', 'A02'],
-  A02: ['A03', 'A04', 'A05', 'A06'],
-  A03: ['A07'],
+  A02: ['A02', 'A03', 'A04', 'A05', 'A06'],
+  A03: ['A03', 'A07'],
 };
 
 export const MIGRATION_NOTES: Record<ModuleAUnitId, string> = {
