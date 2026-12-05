@@ -71,3 +71,10 @@ giai đoạn đồng bộ; `public/legacy/` giữ nguyên mẫu HTML cũ để t
 | Module B, C, D | Đang phát triển – hiển thị công khai, chưa có mô phỏng |
 | Đăng nhập và đồng bộ Supabase | Chưa thực hiện (Giai đoạn 2) |
 | Dữ liệu thực nghiệm có trích dẫn | Chưa thực hiện – hiện dùng dữ liệu giả định minh hoạ |
+
+## Giai đoạn 4–6 (đã triển khai)
+
+- Module B (8 quan hệ sinh thái), Module C (bọ rùa sáu đốm), Module D (bản đồ 4 hệ sinh thái) đã hoạt động trong màn hình mô phỏng.
+- Lưu trữ, đồng bộ, lịch sử phiên bản, sao lưu/khôi phục và chia sẻ nằm trong `src/lib/dataStore.ts`; giao diện ở `src/pages/SitePages.tsx` với định tuyến hash (`src/app/router.ts`).
+- Supabase: `supabase/schema.sql` (22 bảng) + `supabase/policies.sql` (RLS 4 vai trò, Storage). Khi chưa có `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`, ứng dụng tự chuyển sang chế độ lưu cục bộ và hiển thị thông báo rõ ràng.
+- Báo cáo kiểm thử: `docs/TEST-REPORT.md`.
