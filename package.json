@@ -10,7 +10,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b",
     "test": "npm run test:engine",
-    "test:engine": "node --import tsx --test src/engine/ecology.test.ts src/data/learning.test.ts"
+    "test:engine": "node --import tsx --test src/engine/ecology.test.ts src/engine/models.test.ts src/engine/progress.test.ts src/engine/simulation.test.ts src/data/learning.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

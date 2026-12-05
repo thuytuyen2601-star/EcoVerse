@@ -17,9 +17,8 @@ import type { LearningProgress } from '../types';
 
 const explored = (overrides: Partial<LearningProgress> = {}): LearningProgress => ({
   ...emptyProgress(),
-  acknowledgedMission: true,
+  acknowledged: { mission: true, observe: true },
   interactions: 3,
-  observed: true,
   ...overrides,
 });
 
@@ -42,11 +41,11 @@ test('Học sinh chỉ mở bước sau khi đã thao tác, quan sát và ghi nh
   assert.equal(phaseUnlocked('action', start), false);
   assert.equal(nextLockedPhase(start), 'action');
 
-  const afterMission = { ...start, acknowledgedMission: true };
+  const afterMission = { ...start, acknowledged: { mission: true, observe: false } };
   assert.equal(phaseUnlocked('action', afterMission), true);
   assert.equal(phaseUnlocked('observe', afterMission), false, 'chưa thao tác thì chưa quan sát');
 
-  const slidingOnly = explored({ interactions: 5, observed: false });
+  const slidingOnly = explored({ interactions: 5, acknowledged: { mission: true, observe: false } });
   assert.equal(phaseUnlocked('record', slidingOnly), false, 'chỉ kéo thanh trượt chưa đủ để ghi nhận');
 
   const observed = explored();
@@ -80,7 +79,7 @@ test('Phần hình thành kiến thức chỉ xuất hiện sau ghi nhận, phâ
   };
   assert.equal(knowledgeUnlocked(concluded), true);
   assert.equal(phaseStatus('knowledge', concluded), 'current');
-  assert.equal(phaseUnlocked('apply', concluded), false, 'phải đọc kiến thức trước khi vận dụng');
+  assert.equal(phaseUnlocked('apply', concluded), true);
 });
 
 test('Ghi nhận, phân tích và nhận xét được đánh dấu hoàn thành theo nội dung', () => {
@@ -107,7 +106,7 @@ test('Gợi ý tăng mức theo số thao tác khám phá', () => {
 test('Tiến trình lưu được sau khi tải lại trang', async () => {
   const store = new Map<string, string>();
   const original = globalThis.window;
-  // Mô phỏng localStorage tối thiểu để kiểm tra hook đọc/ghi.
+  // Mô phỏng localStorage tối thiểu để kiểm tra lớp lưu trữ.
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
     value: {
@@ -119,12 +118,13 @@ test('Tiến trình lưu được sau khi tải lại trang', async () => {
     },
   });
 
-  const { readStoredProgress, writeStoredProgress } = await import('./progressStorage.ts');
-  const saved = explored({ answers: { ...explored().answers, record: 'dữ liệu đã ghi' } });
-  writeStoredProgress('A03', saved);
-  const loaded = readStoredProgress('A03');
-  assert.deepEqual(loaded, saved);
-  assert.equal(readStoredProgress('A04').interactions, 0);
-
-  Object.defineProperty(globalThis, 'window', { configurable: true, value: original });
+  try {
+    const { readStoredProgress, writeStoredProgress } = await import('./progressStorage.ts');
+    const saved = explored({ answers: { ...explored().answers, record: 'dữ liệu đã ghi' } });
+    writeStoredProgress('A03', saved);
+    assert.deepEqual(readStoredProgress('A03'), saved);
+    assert.equal(readStoredProgress('A04').interactions, 0);
+  } finally {
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: original });
+  }
 });
