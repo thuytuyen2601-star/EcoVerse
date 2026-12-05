@@ -202,7 +202,7 @@ export const learningScripts: Record<string, LearningScript> = {
     record: 'Ghi mức chồng lấp và kết luận được phép ở hai tình huống cùng vị trí và phân tách.',
     analyze: [
       'Vì sao không thể kết luận cạnh tranh chỉ từ mức chồng lấp?',
-      'Nêu ba bằng chứng cần thu thập để kết luận hai loài đang cạnh tranh.',
+      'Ba bằng chứng nào cần thu thập để có thể kết luận hai loài đang cạnh tranh?',
     ],
     conclude:
       'Tóm tắt trong 3–4 câu: ổ sinh thái là gì, chồng lấp nghĩa là gì, khi nào có cạnh tranh và phân hoá ổ sinh thái có vai trò gì.',
