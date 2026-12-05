@@ -88,7 +88,14 @@ test('A04: chồng lấp tăng khi hai phổ rộng ra và chỉ số không ph�
 
   const chart = chartOf(broad, 'a04-overlap');
   assert.equal(chart.series.length, 2);
-  assert.ok(chart.note?.includes('không phải ngưỡng cạnh tranh') || chart.note?.includes('mô tả'));
+  assert.ok(chart.note?.includes('Chồng lấp') || chart.note?.includes('chồng lấp'));
+  assert.ok(
+    metricValue(broad, 'Mức chồng lấp (0–1)') !== undefined &&
+      (broad.metrics.find((metric) => metric.label === 'Mức chồng lấp (0–1)')?.note ?? '').includes(
+        'không phải ngưỡng cạnh tranh',
+      ),
+    'chỉ số chồng lấp phải ghi rõ không phải ngưỡng cạnh tranh',
+  );
   assert.ok(
     broad.metrics.every((metric) => !/loại trừ/i.test(metric.value)),
     'chồng lấp không đủ để kết luận loại trừ',

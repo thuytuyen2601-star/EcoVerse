@@ -46,7 +46,7 @@ test('Cùng đầu vào cho cùng kết quả (tất định) và khác thời g
   assert.equal(generation?.value, 'Thế hệ 4');
 
   const later = runSimulation('A05', { supply: 120 }, 9);
-  assert.notDeepEqual(first.charts, later.charts);
+  assert.notDeepEqual(first.metrics, later.metrics);
 });
 
 test('Mọi lần chạy ghi lại đầu vào, thời gian sinh thái và dấu thời gian', () => {

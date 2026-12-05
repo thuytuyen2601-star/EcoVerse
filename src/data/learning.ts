@@ -16,7 +16,7 @@ export const learningScripts: Record<string, LearningScript> = {
       'Chọn lần lượt ba loài (ưa lạnh, ôn hoà, ưa ấm). Với mỗi loài, kéo nhiệt độ qua ít nhất ba mức: dưới 10 °C, quanh 20 °C và trên 30 °C.',
     observe: [
       'Vị trí đỉnh đường cong thay đổi thế nào khi đổi loài?',
-      'Giá trị “Mức độ phù hợp” tại mỗi nhiệt độ em vừa thử.',
+      'Giá trị “Mức độ phù hợp” thay đổi ra sao tại mỗi nhiệt độ em vừa thử?',
       'Hai phía của đỉnh: mức phù hợp giảm nhanh hay chậm?',
     ],
     record:
