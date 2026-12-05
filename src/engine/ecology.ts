@@ -86,6 +86,17 @@ export function scaleDispersion(values: number[], factor: number): number[] {
 }
 
 /**
+ * Linear interpolation between two use profiles. `t` is clamped to 0–1 so a
+ * teaching model can move from an initial to a shifted profile in discrete
+ * ecological steps without ever exceeding the measured end states.
+ */
+export function lerpProfile(from: number[], to: number[], t: number): number[] {
+  if (from.length !== to.length || from.length === 0) return [];
+  const ratio = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0));
+  return from.map((value, index) => value + (to[index] - value) * ratio);
+}
+
+/**
  * Moves a use profile along the resource axis, interpolating between groups.
  * A shift of 0 returns an unchanged copy; values outside the axis become 0.
  */
