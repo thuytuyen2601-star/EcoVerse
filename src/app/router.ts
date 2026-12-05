@@ -90,3 +90,10 @@ export const EXTRA_ITEMS: { page: PageId; label: string }[] = [
   { page: 'tasks', label: 'Nhiệm vụ học tập' },
   { page: 'share', label: 'Chia sẻ nội dung' },
 ];
+
+/** Sơ đồ đầy đủ các trang, dùng cho chân trang và trang giới thiệu hệ thống. */
+export const NAV_ITEMS: { page: PageId; label: string }[] = [
+  ...PRIMARY_NAV,
+  ...ADVANCED_ITEMS,
+  ...EXTRA_ITEMS,
+].filter((item, index, all) => all.findIndex((entry) => entry.page === item.page) === index);
