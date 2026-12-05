@@ -238,7 +238,7 @@ export default function EcosystemMap({ ecosystem, resourceByZone }: Props) {
               <tr key={zone.id}>
                 <th scope="row">{zone.name}</th>
                 <td>{zone.description}</td>
-                <td>{zone.water.toFixed(2)}</td>
+                <td>{(zone.water ?? 0.5).toFixed(2)}</td>
                 <td>{resourceByZone ? `${Math.round(resourceByZone[zone.id] ?? 0)}%` : '—'}</td>
               </tr>
             ))}
