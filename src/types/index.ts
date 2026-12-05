@@ -72,6 +72,43 @@ export interface LearningScript {
   hints: [string, string, string];
   minInteractions: number;
   textbook?: string;
+  /** Chuỗi nhiệm vụ nối tiếp (dùng cho bài gộp như A02). */
+  tasks?: LessonTask[];
+}
+
+/** Kiểu hình minh hoạ của một nhiệm vụ trong chuỗi nhiệm vụ nối tiếp. */
+export type LessonTaskVisual = 'overlap' | 'competition' | 'compare' | 'divergence';
+
+/** Tình huống chọn xem / đối chiếu bên trong một nhiệm vụ. */
+export interface LessonSituation {
+  id: string;
+  title: string;
+  description: string;
+  chartIds: string[];
+  /** Câu hỏi gợi mở riêng cho tình huống. */
+  questions: string[];
+}
+
+export interface LessonTask {
+  id: string;
+  title: string;
+  /** Nhận nhiệm vụ của bước này. */
+  mission: string;
+  /** Thao tác học sinh phải thực hiện. */
+  action: string;
+  observe: string[];
+  /** Yêu cầu nhận xét/ghi nhận trước khi mở nhiệm vụ kế tiếp. */
+  recordPrompt: string;
+  /** Câu hỏi phân tích (thường 1–3 câu). */
+  questions: string[];
+  /** Kiến thức chỉ hiện sau khi hoàn thành nhiệm vụ. */
+  knowledge: string;
+  dataStatus: DataStatus;
+  textbook?: string;
+  visual: LessonTaskVisual;
+  /** Biểu đồ lấy từ kết quả mô phỏng của bài. */
+  chartIds: string[];
+  situations?: LessonSituation[];
 }
 
 export type AnswerKey = 'record' | 'analyze' | 'conclude' | 'apply';
