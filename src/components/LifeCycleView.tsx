@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bug, Clock, ExternalLink, Leaf, Utensils } from 'lucide-react';
+import { Bug, Clock, Leaf, Utensils } from 'lucide-react';
 import { DATA_TABLE, SOURCES, SPECIES_RELATIONS, STAGES, STAGE_ORDER } from '../data/ladybird';
 import DataStatusBadge from './DataStatusBadge';
 
@@ -128,11 +128,7 @@ export default function LifeCycleView({ elapsedDays = 0, activeStage, onSelectSt
               <div className="source-meta">
                 Điều kiện: {source.conditions} · Phạm vi áp dụng: {source.scope}
               </div>
-              {source.url && (
-                <a href={source.url} target="_blank" rel="noreferrer noopener">
-                  <ExternalLink size={12} /> Liên kết nguồn
-                </a>
-              )}
+              <div className="source-meta">Lưu ý: {source.caveat}</div>
             </li>
           ))}
         </ol>

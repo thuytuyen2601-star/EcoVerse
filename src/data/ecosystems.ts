@@ -41,7 +41,7 @@ export interface ZoneSpec {
   fill: string;
   description: string;
   /** Độ sẵn có nước tương đối của vùng (0–1), dùng cho chỉ số nguồn sống. */
-  water: number;
+  water?: number;
 }
 
 export interface SpeciesNode {
@@ -225,7 +225,7 @@ export const ECOSYSTEMS: Record<string, EcosystemSpec> = {
     ],
     species: [
       { id: 'soi', name: 'Sồi', latin: 'Quercus robur', group: 'producer', zoneId: 'oldforest', x: 18, y: 18, path: [], note: 'Cây gỗ lớn, quả là thức ăn quan trọng của thú trong mùa thu.', status: 'TEXTBOOK' },
-      { id: 'thong', name: 'Thông', latin: 'Pinus sylvestris', group: 'producer', zoneId: 'oldforest', x: 40, y: 26, path: [], note: 'Cây lá kim, tạo tầng tán cao và bóng râm.' },
+      { id: 'thong', name: 'Thông', latin: 'Pinus sylvestris', group: 'producer', zoneId: 'oldforest', x: 40, y: 26, path: [], note: 'Cây lá kim, tạo tầng tán cao và bóng râm.', status: 'TEXTBOOK' },
       { id: 'huoudo', name: 'Hươu đỏ', latin: 'Cervus elaphus', group: 'herbivore', zoneId: 'meadow', x: 74, y: 24, path: [{ x: 74, y: 24 }, { x: 84, y: 34 }, { x: 70, y: 36 }, { x: 74, y: 24 }], note: 'Ăn cỏ, lá bụi và vỏ cây non; con mồi chính của sói.', status: 'TEXTBOOK' },
       { id: 'borung', name: 'Bò rừng châu Âu', latin: 'Bison bonasus', group: 'herbivore', zoneId: 'meadow', x: 82, y: 40, path: [{ x: 82, y: 40 }, { x: 70, y: 44 }, { x: 82, y: 40 }], note: 'Ăn cỏ và vỏ cây; quần thể được phục hồi nhờ chương trình bảo tồn.', status: 'TEXTBOOK' },
       { id: 'soirung', name: 'Sói', latin: 'Canis lupus', group: 'carnivore', zoneId: 'oldforest', x: 30, y: 42, path: [{ x: 30, y: 42 }, { x: 56, y: 30 }, { x: 30, y: 42 }], note: 'Săn theo đàn, chủ yếu hươu đỏ; ảnh hưởng đến hành vi kiếm ăn của con mồi.', status: 'TEXTBOOK' },
