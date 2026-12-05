@@ -251,9 +251,17 @@ function buildRun(ecosystem: EcosystemSpec, inputs: SimulationInputs, ecological
   };
 }
 
+/** Mã bài học cố định cho bốn hệ sinh thái (D01–D04). */
+export const ECOSYSTEM_UNIT_IDS: Record<string, string> = {
+  cattien: 'D01',
+  serengeti: 'D02',
+  cangio: 'D03',
+  bialowieza: 'D04',
+};
+
 function makeDefinition(ecosystem: EcosystemSpec): SimulationDefinition {
   return {
-    unitId: `D-${ecosystem.id}`,
+    unitId: unitIdForEcosystem(ecosystem.id),
     title: `Khám phá ${ecosystem.name}`,
     dataStatus: 'CALCULATED',
     source: ecosystem.sources.join(' '),
@@ -279,16 +287,17 @@ function makeDefinition(ecosystem: EcosystemSpec): SimulationDefinition {
   };
 }
 
-export const ECOSYSTEM_SIMULATIONS: Record<string, SimulationDefinition> = Object.fromEntries(
-  Object.values(ECOSYSTEMS).map((ecosystem) => [`D-${ecosystem.id}`, makeDefinition(ecosystem)]),
-);
-
-export const ECOSYSTEM_UNITS = Object.keys(ECOSYSTEM_SIMULATIONS);
-
 export function unitIdForEcosystem(ecosystemId: string): string {
-  return `D-${getEcosystem(ecosystemId).id}`;
+  return ECOSYSTEM_UNIT_IDS[getEcosystem(ecosystemId).id] ?? 'D01';
 }
 
 export function ecosystemIdForUnit(unitId: string): string {
-  return unitId.startsWith('D-') ? unitId.slice(2) : 'cattien';
+  const found = Object.keys(ECOSYSTEM_UNIT_IDS).find((key) => ECOSYSTEM_UNIT_IDS[key] === unitId);
+  return found ?? 'cattien';
 }
+
+export const ECOSYSTEM_SIMULATIONS: Record<string, SimulationDefinition> = Object.fromEntries(
+  Object.values(ECOSYSTEMS).map((ecosystem) => [unitIdForEcosystem(ecosystem.id), makeDefinition(ecosystem)]),
+);
+
+export const ECOSYSTEM_UNITS = Object.keys(ECOSYSTEM_SIMULATIONS);
