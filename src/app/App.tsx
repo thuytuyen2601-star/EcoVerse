@@ -30,7 +30,7 @@ const LEGACY_STORAGE_KEY = 'eco-lab-attempts';
 const moduleColors: Record<ModuleId, string> = { A: 'sage', B: 'blue', C: 'amber', D: 'violet' };
 const moduleIcons: Record<ModuleId, typeof Atom> = { A: Atom, B: Sprout, C: FlaskConical, D: Compass };
 
-function readAttempts(): SavedAttempt[] {
+export function readAttempts(): SavedAttempt[] {
   for (const key of [STORAGE_KEY, LEGACY_STORAGE_KEY]) {
     try {
       const raw = window.localStorage.getItem(key);
