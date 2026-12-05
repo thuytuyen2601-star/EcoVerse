@@ -95,11 +95,12 @@ export default function LearningGuide({
         </button>
       </div>
 
-      <button className="btn primary full" onClick={onSave} disabled={!completed && saved === false && false}>
+      <button className="btn primary full" onClick={onSave}>
         {saved ? <CheckCircle2 size={15} /> : <Save size={15} />}
         {saved ? 'Đã lưu kết quả' : 'Lưu kết quả bài học'}
       </button>
       {!completed && <p className="control-note">Ghi nhận đủ {steps.length} bước để hoàn thành nhiệm vụ.</p>}
+      {completed && <p className="complete-note">Đã ghi nhận đủ các bước của nhiệm vụ.</p>}
     </div>
   );
 }

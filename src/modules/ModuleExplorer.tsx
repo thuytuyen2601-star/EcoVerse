@@ -261,12 +261,6 @@ function ModuleExplorer({ unit, onSave, inspectorOpen }: Props) {
     URL.revokeObjectURL(url);
   };
 
-  const chartValues = () => {
-    if (unit.id === 'A01') return curve;
-    if (unit.id === 'A03') return usage;
-    return A04_I;
-  };
-
   return (
     <div className={`lesson-workspace ${inspectorOpen ? '' : 'inspector-hidden'}`}>
       <section className="panel zone-sim" aria-label="Khu vực mô phỏng">
@@ -869,10 +863,6 @@ function ModuleExplorer({ unit, onSave, inspectorOpen }: Props) {
           </p>
         </div>
       </aside>
-
-      <span className="chart-source" aria-hidden="true">
-        {chartValues().length > 0 ? 'EcoVerse · mô hình giảng dạy' : ''}
-      </span>
     </div>
   );
 }
