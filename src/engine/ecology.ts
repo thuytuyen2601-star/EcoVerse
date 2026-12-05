@@ -62,12 +62,27 @@ export function usageProfile(size: number, optimum: number, breadth: number): nu
 /**
  * Narrows or widens the use of resources around the profile mean while keeping
  * that mean unchanged. `factor` 1 returns the original profile.
+ *
+ * Widening can push a group above 100% or below 0%; the profile is kept inside
+ * those display bounds, so the clamped surplus/deficit is redistributed across
+ * the remaining groups in proportion to the room they still have.
  */
 export function scaleDispersion(values: number[], factor: number): number[] {
   if (values.length === 0) return [];
   const safeFactor = Math.max(0, Number.isFinite(factor) ? factor : 1);
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return values.map((value) => clamp100(mean + (value - mean) * safeFactor));
+  const scaled = values.map((value) => clamp100(mean + (value - mean) * safeFactor));
+
+  const targetSum = mean * values.length;
+  const diff = targetSum - scaled.reduce((sum, value) => sum + value, 0);
+  if (Math.abs(diff) < 1e-9) return scaled;
+
+  const room = scaled.map((value) => (diff > 0 ? 100 - value : value));
+  const totalRoom = room.reduce((sum, value) => sum + value, 0);
+  if (totalRoom <= 1e-9) return scaled;
+
+  const ratio = diff / totalRoom;
+  return scaled.map((value, index) => clamp100(value + room[index] * ratio));
 }
 
 /**
