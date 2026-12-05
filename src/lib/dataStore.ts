@@ -9,7 +9,7 @@
  */
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 import type { SavedAttempt } from '../types';
-import { migrateAttempts, migrateProgressRecord } from '../engine/unitMigration';
+import { migrateAttempts, migrateProgressSummary } from '../engine/unitMigration';
 
 export type Role = 'guest' | 'student' | 'teacher' | 'admin';
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'offline';
@@ -273,7 +273,7 @@ function migrateSnapshot(snapshot: WorkspaceSnapshot | null): WorkspaceSnapshot 
   return {
     ...snapshot,
     attempts: migrateAttempts(snapshot.attempts ?? []),
-    progress: migrateProgressRecord(snapshot.progress ?? {}),
+    progress: migrateProgressSummary(snapshot.progress ?? {}),
   };
 }
 
