@@ -3086,3 +3086,458 @@ input[type='range']::-moz-range-thumb {
   .site-nav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
   .site-link { white-space: nowrap; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Module A – bài gộp A02: chuỗi 4 nhiệm vụ nối tiếp                    */
+/* ------------------------------------------------------------------ */
+
+.lesson-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+}
+
+.lesson-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lesson-head-text h2 {
+  margin: 2px 0 4px;
+  font-size: 1.22rem;
+  color: var(--green);
+}
+
+.lesson-sub {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+}
+
+.lesson-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.task-stepper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-step-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.task-step-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  font-size: 0.7rem;
+  flex: 0 0 auto;
+}
+
+.task-step.is-active .task-step-btn {
+  border-color: var(--sage);
+  color: var(--green);
+  box-shadow: var(--shadow-soft);
+}
+
+.task-step.is-done .task-step-index {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #f2f8ef;
+}
+
+.task-step.is-locked .task-step-btn {
+  background: var(--surface-soft);
+}
+
+.task-step-title {
+  line-height: 1.25;
+}
+
+.task-progress {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.task-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.task-card-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--green);
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(280px, 1.1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .task-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.task-block {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.task-block p {
+  margin: 0 0 6px;
+}
+
+.task-label {
+  margin: 10px 0 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.task-observe {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.task-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.task-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.task-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-metrics li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.task-metrics strong {
+  font-size: 0.82rem;
+  color: var(--green);
+}
+
+.task-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.overlap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.overlap-table caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  padding-bottom: 6px;
+}
+
+.overlap-table th,
+.overlap-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 5px 8px;
+  text-align: left;
+}
+
+.situation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.situation-tab {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.situation-tab.is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #eaf4e6;
+}
+
+.compare-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.task-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.task-question {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.question-index {
+  font-weight: 700;
+  color: var(--green-mid);
+}
+
+.task-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task-knowledge {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #d5e5d0;
+  background: #f3f8f0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.task-source {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-science {
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--line);
+  background: var(--surface-soft);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.task-science h4 {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--green);
+}
+
+/* Sơ đồ tĩnh phân hoá ổ sinh thái */
+.divergence-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.divergence-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--green);
+}
+
+.divergence-status {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.divergence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.divergence-panel {
+  position: relative;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.divergence-panel-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.divergence-stage {
+  font-weight: 700;
+  color: var(--green-mid);
+}
+
+.divergence-svg {
+  width: 100%;
+  height: auto;
+}
+
+.divergence-axis-line {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.divergence-line-one {
+  fill: none;
+  stroke: var(--sage);
+  stroke-width: 2;
+}
+
+.divergence-line-two {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+
+.divergence-tick {
+  font-size: 6px;
+  fill: var(--ink-muted);
+}
+
+.divergence-stage-caption {
+  margin: 4px 0 0;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.divergence-arrow {
+  position: absolute;
+  right: -8px;
+  top: 46%;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.divergence-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.swatch-one {
+  background: var(--sage);
+}
+
+.swatch-two {
+  background: var(--orange);
+}
+
+.divergence-groups {
+  color: var(--ink-muted);
+}
+
+.divergence-note {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
