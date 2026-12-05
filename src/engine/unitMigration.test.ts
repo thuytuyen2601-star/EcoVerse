@@ -28,8 +28,8 @@ test('A04–A07 cũ được quy đổi về A02 và A03 mới, mã ngoài Modul
 
 test('A01 mới đọc được tiến trình của cả A01 và A02 cũ', () => {
   assert.deepEqual(LEGACY_SOURCES.A01, ['A01', 'A02']);
-  assert.deepEqual(LEGACY_SOURCES.A02, ['A03', 'A04', 'A05', 'A06']);
-  assert.deepEqual(LEGACY_SOURCES.A03, ['A07']);
+  assert.deepEqual(LEGACY_SOURCES.A02, ['A02', 'A03', 'A04', 'A05', 'A06']);
+  assert.deepEqual(LEGACY_SOURCES.A03, ['A03', 'A07']);
 });
 
 test('Gộp tiến trình giữ nội dung đã viết và không tự mở khoá bước', () => {
