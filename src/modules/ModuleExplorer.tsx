@@ -554,7 +554,7 @@ export default function ModuleExplorer({ unit, onSave, inspectorOpen, onToggleIn
             <span>Giải thích khoa học</span>
           </label>
           <span className="teacher-mode">
-            Chế độ: <strong>{mode === 'discovery' ? 'Học sinh' : 'Giáo viên / nghiên cứu'}</strong>
+            Chế độ: <strong>Giáo viên / nghiên cứu</strong>
           </span>
         </div>
         )}
