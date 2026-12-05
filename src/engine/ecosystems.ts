@@ -40,7 +40,7 @@ export function seasonFactor(season: string): number {
 export function resourceIndex(ecosystem: EcosystemSpec, zoneId: string, season: string, pressure: number): number {
   const zone = ecosystem.zones.find((item) => item.id === zoneId);
   if (!zone) return 0;
-  const water = zone.water;
+  const water = zone.water ?? 0.5;
   const seasonal = seasonFactor(season);
   const human = Math.max(0, Math.min(100, pressure));
   const value = (0.35 + 0.65 * water) * (0.5 + 0.5 * seasonal) * (1 - human / 150);
