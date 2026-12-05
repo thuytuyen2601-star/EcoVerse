@@ -1,3 +1,4 @@
+import { extraLearningScripts } from './learningExtra';
 import type { LearningScript } from '../types';
 
 /**
@@ -219,3 +220,6 @@ export const learningScripts: Record<string, LearningScript> = {
     textbook: 'SGK Sinh học 12 – Kết nối tri thức: tổng hợp chương quần xã sinh vật.',
   },
 };
+
+// Kịch bản của Module B, C, D được gộp vào cùng bản đồ kịch bản.
+Object.assign(learningScripts, extraLearningScripts);
