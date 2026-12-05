@@ -280,8 +280,10 @@ function App() {
         </aside>
 
         <main className="zone-main">
-          {!currentUnit && (
-            <section className="hero">
+          {!currentUnit ? (
+            <div className={`lesson-workspace ${rightOpen ? '' : 'inspector-hidden'}`}>
+              <section className="panel zone-sim zone-sim-overview" aria-label="Khu vực mô phỏng">
+                <section className="hero">
               <div className="hero-copy">
                 <div className="hero-kicker">
                   <Sprout size={15} /> PHÒNG THÍ NGHIỆM SINH THÁI SỐ
@@ -319,11 +321,58 @@ function App() {
                 <span className="art-dot dot-one" />
                 <span className="art-dot dot-two" />
               </div>
-            </section>
-          )}
+                </section>
+                <ModuleLanding module={currentModule} completed={completedUnits} onSelect={openUnit} />
+              </section>
 
-          {!currentUnit ? (
-            <ModuleLanding module={currentModule} completed={completedUnits} onSelect={openUnit} />
+              <aside className="panel zone-inspector" aria-label="Bảng điều khiển và kết quả">
+                <div className="inspector-head">
+                  <div>
+                    <span className="eyebrow">VÙNG 3 · BẢNG ĐIỀU KHIỂN</span>
+                    <h2>Hướng dẫn &amp; tiến độ</h2>
+                  </div>
+                  <GraduationCap size={18} />
+                </div>
+
+                <div className="inspector-section">
+                  <h3 className="section-title">Chu trình học tập</h3>
+                  <ol className="overview-steps">
+                    <li>Chọn một bài học ở vùng nội dung bên trái.</li>
+                    <li>Thao tác thanh trượt và nhóm lựa chọn trong mô phỏng.</li>
+                    <li>Đọc kết quả quan sát, trả lời nhiệm vụ theo từng bước.</li>
+                    <li>Lưu kết quả để hoàn thành bài, xuất CSV khi cần đối chiếu.</li>
+                  </ol>
+                </div>
+
+                <div className="inspector-section">
+                  <h3 className="section-title">Tiến độ theo module</h3>
+                  <ul className="overview-progress">
+                    {modules.map((module) => {
+                      const ready = module.units.filter((unit) => unit.status === 'available').length;
+                      return (
+                        <li key={module.id}>
+                          <span>
+                            Module {module.id} · {module.title}
+                          </span>
+                          <StatusPill status={module.status} />
+                          <small>
+                            {ready}/{module.units.length} bài sẵn sàng
+                          </small>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                <div className="inspector-section">
+                  <h3 className="section-title">Ghi chú dữ liệu</h3>
+                  <p className="control-note">
+                    Số liệu mặc định của các mô phỏng là giả định minh hoạ (ASSUMED) để luyện đọc biểu đồ, không
+                    phải giới hạn sinh thái thực của loài.
+                  </p>
+                </div>
+              </aside>
+            </div>
           ) : currentUnit.status === 'available' ? (
             <>
               <div className="sim-toolbar">
